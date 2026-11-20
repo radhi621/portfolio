@@ -36,10 +36,7 @@ export function Room() {
 
       <Desk />
       <Chair />
-      <Bookshelf />
-      <Window />
       <Plant position={[-4, 0, 3.6]} />
-      <Frame position={[1.2, 2.9, -half + 0.02]} />
     </group>
   )
 }
@@ -110,79 +107,6 @@ function Chair() {
   )
 }
 
-const BOOK_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7', '#f97316', '#14b8a6']
-
-function Bookshelf() {
-  const width = 1.8
-  const height = 3
-  const depth = 0.5
-  const board = 0.06
-  const shelves = [0.06, 0.76, 1.46, 2.16] // top surface of each shelf board
-  const wood = '#8b5e3c'
-  return (
-    <group position={[-half + depth / 2 + 0.02, 0, -2.2]} rotation-y={Math.PI / 2}>
-      {/* Back panel */}
-      <mesh position={[0, height / 2, -depth / 2 + 0.02]} receiveShadow>
-        <boxGeometry args={[width, height, 0.04]} />
-        <meshStandardMaterial color="#5c3d27" />
-      </mesh>
-      {/* Sides */}
-      {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * (width / 2 - board / 2), height / 2, 0]} castShadow receiveShadow>
-          <boxGeometry args={[board, height, depth]} />
-          <meshStandardMaterial color={wood} />
-        </mesh>
-      ))}
-      {/* Top */}
-      <mesh position={[0, height - board / 2, 0]} castShadow>
-        <boxGeometry args={[width, board, depth]} />
-        <meshStandardMaterial color={wood} />
-      </mesh>
-      {/* Shelf boards + books */}
-      {shelves.map((y, row) => (
-        <group key={row} position={[0, y, 0]}>
-          <mesh position={[0, -board / 2, 0]} receiveShadow castShadow>
-            <boxGeometry args={[width - board * 2, board, depth]} />
-            <meshStandardMaterial color={wood} />
-          </mesh>
-          {Array.from({ length: 7 }).map((_, i) => {
-            const h = 0.38 + ((i * 7 + row * 3) % 5) * 0.03
-            return (
-              <mesh key={i} position={[-0.6 + i * 0.17 + (row % 2) * 0.05, h / 2 + 0.01, 0.05]} castShadow>
-                <boxGeometry args={[0.13, h, 0.3]} />
-                <meshStandardMaterial color={BOOK_COLORS[(i + row * 2) % BOOK_COLORS.length]} />
-              </mesh>
-            )
-          })}
-        </group>
-      ))}
-    </group>
-  )
-}
-
-function Window() {
-  return (
-    <group position={[-2, 2.8, -half + 0.01]}>
-      <mesh>
-        <boxGeometry args={[2.2, 1.6, 0.08]} />
-        <meshStandardMaterial color="#f8fafc" />
-      </mesh>
-      <mesh position={[0, 0, 0.03]}>
-        <planeGeometry args={[2, 1.4]} />
-        <meshStandardMaterial color="#7cc4fa" emissive="#38bdf8" emissiveIntensity={0.9} />
-      </mesh>
-      <mesh position={[0, 0, 0.045]}>
-        <boxGeometry args={[0.06, 1.4, 0.02]} />
-        <meshStandardMaterial color="#f8fafc" />
-      </mesh>
-      <mesh position={[0, 0, 0.045]}>
-        <boxGeometry args={[2, 0.06, 0.02]} />
-        <meshStandardMaterial color="#f8fafc" />
-      </mesh>
-    </group>
-  )
-}
-
 function Plant({ position }: { position: [number, number, number] }) {
   return (
     <group position={position}>
@@ -197,21 +121,6 @@ function Plant({ position }: { position: [number, number, number] }) {
       <mesh position={[0.2, 1.25, 0.1]} castShadow>
         <icosahedronGeometry args={[0.32, 1]} />
         <meshStandardMaterial color="#22c55e" flatShading />
-      </mesh>
-    </group>
-  )
-}
-
-function Frame({ position }: { position: [number, number, number] }) {
-  return (
-    <group position={position}>
-      <mesh castShadow>
-        <boxGeometry args={[1.1, 0.8, 0.05]} />
-        <meshStandardMaterial color="#1f2937" />
-      </mesh>
-      <mesh position={[0, 0, 0.03]}>
-        <planeGeometry args={[0.95, 0.65]} />
-        <meshStandardMaterial color="#fde68a" />
       </mesh>
     </group>
   )

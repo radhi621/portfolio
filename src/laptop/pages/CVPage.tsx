@@ -63,8 +63,8 @@ export function CVPage() {
       <Section title="Skills">
         <div className="flex flex-wrap gap-3">
           {profile.skills.map((s) => (
-            <span key={s} className="rounded-full bg-indigo-50 px-4 py-1.5 font-medium text-indigo-700">
-              {s}
+            <span key={s.name} className="rounded-full bg-indigo-50 px-4 py-1.5 font-medium text-indigo-700">
+              {s.name}
             </span>
           ))}
         </div>

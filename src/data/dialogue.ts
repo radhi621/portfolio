@@ -1,11 +1,14 @@
 import { profile } from './profile'
-import type { LaptopPage } from '../store'
+import type { LaptopPage, Spot } from '../store'
 
 // The robot's conversation is a small tree of nodes. Each node has a line of
 // text and a list of options. An option either jumps to another node (`next`)
-// or triggers an action (open a laptop page, end the chat).
+// or triggers an action (open a laptop page, fly to an object, end the chat).
 
-export type DialogueAction = { type: 'laptop'; page: LaptopPage } | { type: 'close' }
+export type DialogueAction =
+  | { type: 'laptop'; page: LaptopPage }
+  | { type: 'focus'; spot: Spot }
+  | { type: 'close' }
 
 export interface DialogueOption {
   label: string
@@ -22,6 +25,8 @@ const firstName = profile.name.split(' ')[0]
 
 const mainMenu: DialogueOption[] = [
   { label: `Who is ${firstName}?`, next: 'about' },
+  { label: 'Skills', action: { type: 'focus', spot: 'bookshelf' } },
+  { label: 'Projects', action: { type: 'focus', spot: 'projects' } },
   { label: 'Show me the CV', action: { type: 'laptop', page: 'cv' } },
   { label: 'Visit GitHub', action: { type: 'laptop', page: 'github' } },
   { label: 'Links & contact', action: { type: 'laptop', page: 'links' } },
@@ -42,14 +47,15 @@ export const dialogue: Record<string, DialogueNode> = {
     text: `${profile.name} is a ${profile.role} based in ${profile.location}. ${profile.summary}`,
     options: [
       { label: 'Read the full CV', action: { type: 'laptop', page: 'cv' } },
-      { label: 'What are the main skills?', next: 'skills' },
+      { label: 'Main skills?', next: 'skills' },
+      { label: 'Any achievements?', action: { type: 'focus', spot: 'achievements' } },
       { label: 'Back', next: 'menu' },
     ],
   },
   skills: {
-    text: `Top skills: ${profile.skills.join(', ')}. There's more detail on the CV.`,
+    text: `Top skills: ${profile.skills.map((s) => s.name).join(', ')}. Each book on the shelf is one of them!`,
     options: [
-      { label: 'Open the CV', action: { type: 'laptop', page: 'cv' } },
+      { label: 'Show me the bookshelf', action: { type: 'focus', spot: 'bookshelf' } },
       { label: 'Back', next: 'menu' },
     ],
   },

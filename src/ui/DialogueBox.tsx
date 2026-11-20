@@ -4,6 +4,15 @@ import { useStore } from '../store'
 
 const TYPE_SPEED_MS = 22
 
+/** Little icon in front of options that move the camera somewhere. */
+const ACTION_ICONS: Record<string, string> = {
+  laptop: '💻 ',
+  bookshelf: '📚 ',
+  projects: '📌 ',
+  achievements: '🏆 ',
+  close: '',
+}
+
 /**
  * Reveals `text` one character at a time. Returns the visible part and a skip().
  * The parent re-mounts this per dialogue node (via `key`), so the count starts at 0.
@@ -39,11 +48,13 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
   const setNode = useStore((s) => s.setDialogueNode)
   const openLaptop = useStore((s) => s.openLaptop)
   const goOverview = useStore((s) => s.goOverview)
+  const focusOn = useStore((s) => s.focusOn)
   const { visible, done, skip } = useTypewriter(text)
 
   const choose = (option: DialogueOption) => {
     if (option.next) return setNode(option.next)
     if (option.action?.type === 'laptop') return openLaptop(option.action.page)
+    if (option.action?.type === 'focus') return focusOn(option.action.spot)
     if (option.action?.type === 'close') return goOverview()
   }
 
@@ -69,7 +80,7 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
               onClick={() => choose(option)}
               className="cursor-pointer rounded-xl border border-sky-400/30 bg-sky-400/10 px-4 py-2 text-sm font-medium text-sky-100 transition hover:bg-sky-400/25 sm:text-base"
             >
-              {option.action?.type === 'laptop' ? '💻 ' : ''}
+              {option.action ? ACTION_ICONS[option.action.type === 'focus' ? option.action.spot : option.action.type] : ''}
               {option.label}
             </button>
           ))}

@@ -4,6 +4,7 @@ import { Canvas } from '@react-three/fiber'
 import { Experience } from './scene/Experience'
 import { HUD } from './ui/HUD'
 import { DialogueBox } from './ui/DialogueBox'
+import { SkillsPanel } from './ui/SkillsPanel'
 
 export default function App() {
   return (
@@ -19,11 +20,16 @@ export default function App() {
         </Suspense>
       </Canvas>
 
-      {/* drei <Html> elements (the laptop screen) render in here */}
-      <div ref={htmlLayerRef as RefObject<HTMLDivElement>} className="pointer-events-none absolute inset-0 overflow-hidden" />
+      {/* drei <Html> surfaces (laptop, wall boards) render in here. `isolate` keeps
+          their z-indexes inside this layer so they never cover the HUD. */}
+      <div
+        ref={htmlLayerRef as RefObject<HTMLDivElement>}
+        className="pointer-events-none absolute inset-0 isolate overflow-hidden"
+      />
 
       <HUD />
       <DialogueBox />
+      <SkillsPanel />
     </div>
   )
 }

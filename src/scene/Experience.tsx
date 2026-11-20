@@ -1,4 +1,6 @@
+import { Bookshelf } from './Bookshelf'
 import { CameraRig } from './CameraRig'
+import { AchievementsFrame, ProjectsBoard } from './WallBoards'
 import { Laptop } from './Laptop'
 import { Robot } from './Robot'
 import { Room } from './Room'
@@ -23,6 +25,9 @@ export function Experience() {
       />
 
       <Room />
+      <Bookshelf />
+      <ProjectsBoard />
+      <AchievementsFrame />
       <Robot />
       <Laptop />
       <CameraRig />

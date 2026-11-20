@@ -16,7 +16,8 @@ npm run build    # production build in dist/
 
 | What | Where |
 |---|---|
-| Name, role, summary, experience, skills, links, GitHub username | `src/data/profile.ts` |
+| Name, role, summary, experience, links, GitHub username | `src/data/profile.ts` |
+| Skills (one book each on the bookshelf), projects (cork board), achievements (frame) | `src/data/profile.ts` |
 | CV PDF (download button) | put it at `public/cv.pdf` |
 | Robot conversation | `src/data/dialogue.ts` |
 
@@ -25,9 +26,10 @@ npm run build    # production build in dist/
 ```
 src/
   data/        profile + dialogue tree (content only)
-  scene/       3D: Room, Robot, Laptop, CameraRig, Clickable wrapper, layout constants
+  scene/       3D: Room, Robot, Laptop, Bookshelf, WallBoards, CameraRig, Clickable, layout constants
   laptop/      the fake browser shown on the laptop screen + its pages
-  ui/          2D overlay: dialogue box, HUD (back button, tooltip, hint)
+  boards/      HTML shown on the projects board and achievements frame
+  ui/          2D overlay: dialogue box, skills panel, HUD (back button, tooltip, hint)
   store.ts     global state (camera focus, laptop page, dialogue node)
 ```
 

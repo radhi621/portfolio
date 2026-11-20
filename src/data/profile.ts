@@ -39,7 +39,82 @@ export const profile = {
 
   education: [{ degree: 'Degree / Program', school: 'University', period: '2018 — 2022' }],
 
-  skills: ['TypeScript', 'React', 'Three.js', 'Node.js', 'Python', 'Git'],
+  // Each skill becomes a labelled book on the bookshelf. Books are coloured by
+  // category. level: 1 (learning) to 5 (expert).
+  skills: [
+    { name: 'TypeScript', category: 'Languages', level: 4, note: 'Main language for frontend and Node.js work.' },
+    { name: 'Python', category: 'Languages', level: 3, note: 'Scripting, automation and data work.' },
+    { name: 'React', category: 'Frontend', level: 4, note: 'Component-driven UIs, hooks, state management.' },
+    { name: 'Three.js', category: 'Frontend', level: 3, note: 'Interactive 3D on the web — like this room!' },
+    { name: 'Tailwind', category: 'Frontend', level: 4, note: 'Fast, consistent styling.' },
+    { name: 'Node.js', category: 'Backend', level: 3, note: 'REST APIs and tooling.' },
+    { name: 'SQL', category: 'Backend', level: 3, note: 'Schema design and queries.' },
+    { name: 'Git', category: 'Tools', level: 4, note: 'Branching, reviews, CI workflows.' },
+    { name: 'Docker', category: 'Tools', level: 2, note: 'Containerising apps for dev and deploy.' },
+  ] as Skill[],
+
+  // Pinned on the projects board on the back wall.
+  projects: [
+    {
+      title: 'Project One',
+      description: 'One or two sentences on what it does and why it matters.',
+      tech: ['React', 'TypeScript'],
+      repo: 'https://github.com/octocat/Hello-World',
+      demo: '',
+    },
+    {
+      title: 'Project Two',
+      description: 'What problem it solves and your role in it.',
+      tech: ['Node.js', 'SQL'],
+      repo: 'https://github.com/octocat/Spoon-Knife',
+      demo: '',
+    },
+    {
+      title: 'Project Three',
+      description: 'A highlight: a tricky feature, a metric, a lesson learned.',
+      tech: ['Python'],
+      repo: '',
+      demo: 'https://example.com',
+    },
+    {
+      title: '3D Portfolio',
+      description: 'This interactive room, built with React Three Fiber.',
+      tech: ['Three.js', 'React'],
+      repo: '',
+      demo: '',
+    },
+  ] as Project[],
+
+  // Shown in the frame above the desk.
+  achievements: [
+    { title: 'Certificate or Award', issuer: 'Issuer', year: '2025', link: '' },
+    { title: 'Hackathon — 1st place', issuer: 'Event name', year: '2024', link: '' },
+    { title: 'Online course', issuer: 'Platform', year: '2023', link: '' },
+  ] as Achievement[],
+}
+
+export interface Skill {
+  name: string
+  category: string
+  level: 1 | 2 | 3 | 4 | 5
+  note: string
+}
+
+export interface Project {
+  title: string
+  description: string
+  tech: string[]
+  /** Leave empty to hide the button. */
+  repo: string
+  demo: string
+}
+
+export interface Achievement {
+  title: string
+  issuer: string
+  year: string
+  /** Optional link to the credential. */
+  link: string
 }
 
 export type Profile = typeof profile

@@ -1,4 +1,4 @@
-import { Html, RoundedBox } from '@react-three/drei'
+import { RoundedBox } from '@react-three/drei'
 import { Clickable } from './Clickable'
 import {
   HINGE_OFFSET,
@@ -12,11 +12,7 @@ import {
 } from './layout'
 import { LaptopScreen } from '../laptop/LaptopScreen'
 import { useStore } from '../store'
-import { htmlLayerRef } from '../ui/anchors'
-
-// drei's <Html transform> maps 1 world unit to 400 / distanceFactor CSS pixels.
-// Pick distanceFactor so SCREEN_PX.width pixels exactly fill SCREEN.width.
-const DISTANCE_FACTOR = (400 * SCREEN.width) / SCREEN_PX.width
+import { SurfaceHtml } from './SurfaceHtml'
 
 export function Laptop() {
   const focus = useStore((s) => s.focus)
@@ -63,23 +59,9 @@ export function Laptop() {
           </mesh>
 
           {/* Real HTML rendered on the screen */}
-          <Html
-            transform
-            occlude
-            portal={htmlLayerRef}
-            distanceFactor={DISTANCE_FACTOR}
-            position={SCREEN_LOCAL}
-            zIndexRange={[5, 0]}
-            // Let clicks fall through to the 3D laptop until we're zoomed in.
-            pointerEvents={focused ? 'auto' : 'none'}
-            style={{
-              width: SCREEN_PX.width,
-              height: SCREEN_PX.height,
-              pointerEvents: focused ? 'auto' : 'none',
-            }}
-          >
+          <SurfaceHtml width={SCREEN.width} px={SCREEN_PX} interactive={focused} position={SCREEN_LOCAL}>
             <LaptopScreen interactive={focused} />
-          </Html>
+          </SurfaceHtml>
         </group>
       </Clickable>
     </group>

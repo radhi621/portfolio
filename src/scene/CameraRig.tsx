@@ -2,7 +2,15 @@ import { useEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
 import { CameraControls, CameraControlsImpl } from '@react-three/drei'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
-import { getLaptopScreen, ROBOT_POSITION, SCREEN } from './layout'
+import {
+  ACHIEVEMENTS_FRAME,
+  BOOKSHELF_FRONT,
+  getLaptopScreen,
+  PROJECTS_BOARD,
+  ROBOT_POSITION,
+  SCREEN,
+  type Surface,
+} from './layout'
 import { useStore, type Focus } from '../store'
 
 const { ACTION } = CameraControlsImpl
@@ -42,6 +50,24 @@ const NO_LIMITS = {
   maxDistance: Infinity,
 }
 
+const UP = new Vector3(0, 1, 0)
+
+/** Distance at which a `width` x `height` area fills the view. */
+function fitDistance(camera: PerspectiveCamera, width: number, height: number) {
+  const tanHalfV = Math.tan(MathUtils.degToRad(camera.fov) / 2)
+  return Math.max(height / 2 / tanHalfV, width / 2 / (tanHalfV * camera.aspect))
+}
+
+/**
+ * Look straight at a flat surface so it fills the view (with a margin).
+ * `shift` moves the view (in world units) to leave room for a side panel.
+ */
+function frameSurface(camera: PerspectiveCamera, s: Surface, viewW: number, viewH: number, shift = new Vector3()) {
+  const target = s.center.clone().add(shift)
+  const position = target.clone().addScaledVector(s.normal, fitDistance(camera, viewW, viewH))
+  return { position, target }
+}
+
 function getShot(focus: Focus, camera: PerspectiveCamera) {
   switch (focus) {
     case 'robot': {
@@ -51,15 +77,25 @@ function getShot(focus: Focus, camera: PerspectiveCamera) {
       return { position, target }
     }
     case 'laptop': {
-      // Look straight at the screen, far enough back to fit it with some margin.
       const { center, normal } = getLaptopScreen()
-      const margin = 1.12
-      const halfV = MathUtils.degToRad(camera.fov) / 2
-      const distForHeight = (SCREEN.height * margin) / 2 / Math.tan(halfV)
-      const distForWidth = (SCREEN.width * margin) / 2 / (Math.tan(halfV) * camera.aspect)
-      const distance = Math.max(distForHeight, distForWidth)
-      return { position: center.clone().addScaledVector(normal, distance), target: center }
+      const screen = { center, normal, width: SCREEN.width, height: SCREEN.height }
+      return frameSurface(camera, screen, SCREEN.width * 1.12, SCREEN.height * 1.12)
     }
+    case 'bookshelf': {
+      // Leave space for the skills panel: on the right in landscape, below in portrait.
+      const s = BOOKSHELF_FRONT
+      if (camera.aspect >= 1) {
+        const right = s.normal.clone().negate().cross(UP)
+        return frameSurface(camera, s, s.width * 2.3, s.height * 1.1, right.multiplyScalar(s.width * 0.6))
+      }
+      // Portrait: shelf in the top ~70% of the view. Don't back up further than
+      // this or the desk chair ends up between the camera and the shelf.
+      return frameSurface(camera, s, s.width * 1.15, s.height * 1.45, new Vector3(0, -s.height * 0.19, 0))
+    }
+    case 'projects':
+      return frameSurface(camera, PROJECTS_BOARD, PROJECTS_BOARD.width * 1.1, PROJECTS_BOARD.height * 1.1)
+    case 'achievements':
+      return frameSurface(camera, ACHIEVEMENTS_FRAME, ACHIEVEMENTS_FRAME.width * 1.15, ACHIEVEMENTS_FRAME.height * 1.15)
     default: {
       const offset = OVERVIEW.position.clone().sub(OVERVIEW.target).multiplyScalar(overviewZoom(camera.aspect))
       return { position: OVERVIEW.target.clone().add(offset), target: OVERVIEW.target }
