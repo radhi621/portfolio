@@ -1,0 +1,124 @@
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { RoundedBox } from '@react-three/drei'
+import { MathUtils, Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three'
+import { Clickable } from './Clickable'
+import { ScreenAnchor } from './ScreenAnchor'
+import { ROBOT_POSITION } from './layout'
+import { useStore } from '../store'
+import { robotHintRef } from '../ui/anchors'
+
+const HINT_POSITION = ROBOT_POSITION.clone().add(new Vector3(0, 2.15, 0))
+
+// Placeholder robot made of primitives. It floats, looks at the cursor and
+// "talks" (blinking mouth + antenna) while the dialogue is open.
+
+const EYE = { color: '#7dd3fc', emissive: '#38bdf8' }
+
+export function Robot() {
+  const focus = useStore((s) => s.focus)
+  const talking = useStore((s) => s.dialogueNode !== null)
+  const talkToRobot = useStore((s) => s.talkToRobot)
+
+  const body = useRef<Group>(null)
+  const head = useRef<Group>(null)
+  const mouth = useRef<Mesh>(null)
+  const antenna = useRef<MeshStandardMaterial>(null)
+
+  useFrame(({ clock, pointer }, delta) => {
+    const t = clock.elapsedTime
+    if (body.current) body.current.position.y = 0.12 + Math.sin(t * 1.6) * 0.05
+
+    if (head.current) {
+      // Follow the cursor with a little lag.
+      head.current.rotation.y = MathUtils.damp(head.current.rotation.y, pointer.x * 0.6, 4, delta)
+      head.current.rotation.x = MathUtils.damp(head.current.rotation.x, -pointer.y * 0.25, 4, delta)
+    }
+
+    if (mouth.current) {
+      const open = talking ? 0.4 + Math.abs(Math.sin(t * 14)) * 0.9 : 0.4
+      mouth.current.scale.y = MathUtils.damp(mouth.current.scale.y, open, 20, delta)
+    }
+
+    if (antenna.current) {
+      const speed = talking ? 8 : 2
+      antenna.current.emissiveIntensity = 0.6 + Math.sin(t * speed) * 0.5
+    }
+  })
+
+  return (
+    <group position={ROBOT_POSITION}>
+      {/* Keeps the HUD's "click me" bubble above the robot's head */}
+      <ScreenAnchor position={HINT_POSITION} target={robotHintRef} />
+
+      {/* Shadow blob on the floor stays put while the body floats */}
+      <mesh position={[0, 0.02, 0]} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[0.45, 32]} />
+        <meshBasicMaterial color="#000" transparent opacity={0.2} />
+      </mesh>
+
+      <Clickable label="Talk to the robot" onSelect={talkToRobot} disabled={focus === 'robot'}>
+        <group ref={body}>
+          {/* Base / hover jet */}
+          <mesh position={[0, 0.15, 0]} castShadow>
+            <cylinderGeometry args={[0.22, 0.3, 0.2, 24]} />
+            <meshStandardMaterial color="#64748b" metalness={0.4} roughness={0.4} />
+          </mesh>
+
+          {/* Torso */}
+          <RoundedBox args={[0.8, 0.75, 0.55]} radius={0.12} position={[0, 0.65, 0]} castShadow>
+            <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.35} />
+          </RoundedBox>
+          {/* Chest light */}
+          <mesh position={[0, 0.7, 0.28]}>
+            <circleGeometry args={[0.09, 24]} />
+            <meshStandardMaterial color="#f472b6" emissive="#f472b6" emissiveIntensity={0.8} userData={{ keepEmissive: true }} />
+          </mesh>
+
+          {/* Arms */}
+          {[-1, 1].map((side) => (
+            <group key={side} position={[side * 0.48, 0.8, 0]} rotation-z={side * 0.25}>
+              <mesh position={[0, -0.22, 0]} castShadow>
+                <capsuleGeometry args={[0.07, 0.35, 4, 12]} />
+                <meshStandardMaterial color="#94a3b8" metalness={0.3} roughness={0.4} />
+              </mesh>
+            </group>
+          ))}
+
+          {/* Head */}
+          <group ref={head} position={[0, 1.33, 0]}>
+            <RoundedBox args={[0.78, 0.58, 0.6]} radius={0.14} castShadow>
+              <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.35} />
+            </RoundedBox>
+            {/* Face screen */}
+            <RoundedBox args={[0.62, 0.4, 0.05]} radius={0.06} position={[0, 0, 0.29]}>
+              <meshStandardMaterial color="#0f172a" roughness={0.2} />
+            </RoundedBox>
+            {/* Eyes */}
+            {[-0.14, 0.14].map((x) => (
+              <mesh key={x} position={[x, 0.05, 0.32]}>
+                <circleGeometry args={[0.055, 24]} />
+                <meshStandardMaterial color={EYE.color} emissive={EYE.emissive} emissiveIntensity={1.2} userData={{ keepEmissive: true }} />
+              </mesh>
+            ))}
+            {/* Mouth */}
+            <mesh ref={mouth} position={[0, -0.09, 0.32]}>
+              <planeGeometry args={[0.16, 0.05]} />
+              <meshStandardMaterial color={EYE.color} emissive={EYE.emissive} emissiveIntensity={1} userData={{ keepEmissive: true }} />
+            </mesh>
+            {/* Antenna */}
+            <mesh position={[0, 0.4, 0]}>
+              <cylinderGeometry args={[0.015, 0.015, 0.22, 8]} />
+              <meshStandardMaterial color="#64748b" />
+            </mesh>
+            <mesh position={[0, 0.54, 0]}>
+              <sphereGeometry args={[0.06, 16, 16]} />
+              <meshStandardMaterial ref={antenna} color="#f472b6" emissive="#f472b6" userData={{ keepEmissive: true }} />
+            </mesh>
+          </group>
+        </group>
+      </Clickable>
+
+    </group>
+  )
+}
