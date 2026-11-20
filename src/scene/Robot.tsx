@@ -12,10 +12,30 @@ import { robotHintRef } from '../ui/anchors'
 const DOCK_HEIGHT = 0.07
 const HINT_POSITION = ROBOT_POSITION.clone().add(new Vector3(0, 2.15 + DOCK_HEIGHT, 0))
 
-// Placeholder robot made of primitives. It floats, looks at the cursor and
-// "talks" (blinking mouth + antenna) while the dialogue is open.
+// Placeholder robot made of primitives. It floats, always turns to face the
+// camera (i.e. the visitor), and "talks" (blinking mouth + antenna) while the
+// dialogue or tour is running.
 
 const EYE = { color: '#7dd3fc', emissive: '#38bdf8' }
+/** Chest light + antenna ball. */
+const ACCENT = { color: '#3b82f6', emissive: '#60a5fa' }
+
+/** Head height above the robot's origin (dock + hover + neck), for aiming. */
+const HEAD_HEIGHT = DOCK_HEIGHT + 0.12 + 1.33
+/** How far the head turns on its own before the body turns to help. */
+const MAX_HEAD_YAW = 0.7
+const MAX_HEAD_PITCH = 0.5
+const TURN_SPEED = 5
+
+/** Shortest signed difference between two angles. */
+function angleDelta(from: number, to: number) {
+  return MathUtils.euclideanModulo(to - from + Math.PI, Math.PI * 2) - Math.PI
+}
+
+/** Frame-rate independent ease of an angle toward a target, the short way round. */
+function dampAngle(current: number, target: number, delta: number) {
+  return current + angleDelta(current, target) * (1 - Math.exp(-TURN_SPEED * delta))
+}
 
 export function Robot() {
   const focus = useStore((s) => s.focus)
@@ -28,16 +48,28 @@ export function Robot() {
   const antenna = useRef<MeshStandardMaterial>(null)
   const dockRing = useRef<MeshStandardMaterial>(null)
 
-  useFrame(({ clock, pointer }, delta) => {
+  useFrame(({ clock, camera }, delta) => {
     const t = clock.elapsedTime
     if (body.current) body.current.position.y = DOCK_HEIGHT + 0.12 + Math.sin(t * 1.6) * 0.05
     // Dock ring "breathes" like a charging indicator.
     if (dockRing.current) dockRing.current.emissiveIntensity = 0.7 + Math.sin(t * 1.2) * 0.5
 
-    if (head.current) {
-      // Follow the cursor with a little lag.
-      head.current.rotation.y = MathUtils.damp(head.current.rotation.y, pointer.x * 0.6, 4, delta)
-      head.current.rotation.x = MathUtils.damp(head.current.rotation.x, -pointer.y * 0.25, 4, delta)
+    // Face the camera. The robot faces +z at rest, so the yaw to the camera is
+    // atan2(dx, dz). The head takes up to MAX_HEAD_YAW of the turn and the body
+    // rotates on its dock for the rest, so he can face you from any angle.
+    if (body.current && head.current) {
+      const dx = camera.position.x - ROBOT_POSITION.x
+      const dz = camera.position.z - ROBOT_POSITION.z
+      const dy = camera.position.y - (ROBOT_POSITION.y + HEAD_HEIGHT)
+      const yaw = Math.atan2(dx, dz)
+      const bodyYaw = Math.sign(yaw) * Math.max(0, Math.abs(yaw) - MAX_HEAD_YAW)
+      const headYaw = MathUtils.clamp(angleDelta(bodyYaw, yaw), -MAX_HEAD_YAW, MAX_HEAD_YAW)
+      // Negative x-rotation tips the face up, toward a camera above the head.
+      const pitch = MathUtils.clamp(-Math.atan2(dy, Math.hypot(dx, dz)), -MAX_HEAD_PITCH, MAX_HEAD_PITCH)
+
+      body.current.rotation.y = dampAngle(body.current.rotation.y, bodyYaw, delta)
+      head.current.rotation.y = dampAngle(head.current.rotation.y, headYaw, delta)
+      head.current.rotation.x = MathUtils.damp(head.current.rotation.x, pitch, TURN_SPEED, delta)
     }
 
     if (mouth.current) {
@@ -86,7 +118,12 @@ export function Robot() {
           {/* Chest light */}
           <mesh position={[0, 0.7, 0.28]}>
             <circleGeometry args={[0.09, 24]} />
-            <meshStandardMaterial color="#f472b6" emissive="#f472b6" emissiveIntensity={0.8} userData={{ keepEmissive: true }} />
+            <meshStandardMaterial
+              color={ACCENT.color}
+              emissive={ACCENT.emissive}
+              emissiveIntensity={0.8}
+              userData={{ keepEmissive: true }}
+            />
           </mesh>
 
           {/* Arms */}
@@ -127,12 +164,16 @@ export function Robot() {
             </mesh>
             <mesh position={[0, 0.54, 0]}>
               <sphereGeometry args={[0.06, 16, 16]} />
-              <meshStandardMaterial ref={antenna} color="#f472b6" emissive="#f472b6" userData={{ keepEmissive: true }} />
+              <meshStandardMaterial
+                ref={antenna}
+                color={ACCENT.color}
+                emissive={ACCENT.emissive}
+                userData={{ keepEmissive: true }}
+              />
             </mesh>
           </group>
         </group>
       </Clickable>
-
     </group>
   )
 }
