@@ -8,7 +8,9 @@ import { ROBOT_POSITION } from './layout'
 import { useStore } from '../store'
 import { robotHintRef } from '../ui/anchors'
 
-const HINT_POSITION = ROBOT_POSITION.clone().add(new Vector3(0, 2.15, 0))
+/** Height of the charging dock the robot floats above. */
+const DOCK_HEIGHT = 0.07
+const HINT_POSITION = ROBOT_POSITION.clone().add(new Vector3(0, 2.15 + DOCK_HEIGHT, 0))
 
 // Placeholder robot made of primitives. It floats, looks at the cursor and
 // "talks" (blinking mouth + antenna) while the dialogue is open.
@@ -17,17 +19,20 @@ const EYE = { color: '#7dd3fc', emissive: '#38bdf8' }
 
 export function Robot() {
   const focus = useStore((s) => s.focus)
-  const talking = useStore((s) => s.dialogueNode !== null)
+  const talking = useStore((s) => s.dialogueNode !== null || s.tourStep !== null)
   const talkToRobot = useStore((s) => s.talkToRobot)
 
   const body = useRef<Group>(null)
   const head = useRef<Group>(null)
   const mouth = useRef<Mesh>(null)
   const antenna = useRef<MeshStandardMaterial>(null)
+  const dockRing = useRef<MeshStandardMaterial>(null)
 
   useFrame(({ clock, pointer }, delta) => {
     const t = clock.elapsedTime
-    if (body.current) body.current.position.y = 0.12 + Math.sin(t * 1.6) * 0.05
+    if (body.current) body.current.position.y = DOCK_HEIGHT + 0.12 + Math.sin(t * 1.6) * 0.05
+    // Dock ring "breathes" like a charging indicator.
+    if (dockRing.current) dockRing.current.emissiveIntensity = 0.7 + Math.sin(t * 1.2) * 0.5
 
     if (head.current) {
       // Follow the cursor with a little lag.
@@ -51,10 +56,19 @@ export function Robot() {
       {/* Keeps the HUD's "click me" bubble above the robot's head */}
       <ScreenAnchor position={HINT_POSITION} target={robotHintRef} />
 
-      {/* Shadow blob on the floor stays put while the body floats */}
-      <mesh position={[0, 0.02, 0]} rotation-x={-Math.PI / 2}>
-        <circleGeometry args={[0.45, 32]} />
-        <meshBasicMaterial color="#000" transparent opacity={0.2} />
+      {/* Charging dock the robot hovers over */}
+      <mesh position={[0, DOCK_HEIGHT / 2, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.58, 0.64, DOCK_HEIGHT, 40]} />
+        <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.35} />
+      </mesh>
+      <mesh position={[0, DOCK_HEIGHT + 0.001, 0]} rotation-x={-Math.PI / 2}>
+        <ringGeometry args={[0.42, 0.48, 48]} />
+        <meshStandardMaterial ref={dockRing} color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1} />
+      </mesh>
+      {/* Shadow blob on the dock stays put while the body floats */}
+      <mesh position={[0, DOCK_HEIGHT + 0.002, 0]} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[0.38, 32]} />
+        <meshBasicMaterial color="#000" transparent opacity={0.25} />
       </mesh>
 
       <Clickable label="Talk to the robot" onSelect={talkToRobot} disabled={focus === 'robot'}>

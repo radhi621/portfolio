@@ -1,8 +1,6 @@
-import { useEffect, useState } from 'react'
-import { dialogue, type DialogueOption } from '../data/dialogue'
+import { dialogue, type DialogueAction, type DialogueOption } from '../data/dialogue'
 import { useStore } from '../store'
-
-const TYPE_SPEED_MS = 22
+import { useTypewriter } from './useTypewriter'
 
 /** Little icon in front of options that move the camera somewhere. */
 const ACTION_ICONS: Record<string, string> = {
@@ -10,30 +8,16 @@ const ACTION_ICONS: Record<string, string> = {
   bookshelf: '📚 ',
   projects: '📌 ',
   achievements: '🏆 ',
+  hobbies: '🎸 ',
+  quickview: '⚡ ',
+  tour: '🧭 ',
   close: '',
 }
 
-/**
- * Reveals `text` one character at a time. Returns the visible part and a skip().
- * The parent re-mounts this per dialogue node (via `key`), so the count starts at 0.
- */
-function useTypewriter(text: string) {
-  const [count, setCount] = useState(0)
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setCount((c) => {
-        if (c >= text.length) {
-          clearInterval(id)
-          return c
-        }
-        return c + 1
-      })
-    }, TYPE_SPEED_MS)
-    return () => clearInterval(id)
-  }, [text])
-
-  return { visible: text.slice(0, count), done: count >= text.length, skip: () => setCount(text.length) }
+function actionIconKey(action: DialogueAction) {
+  if (action.type === 'focus') return action.spot
+  if (action.type === 'card') return action.card
+  return action.type
 }
 
 export function DialogueBox() {
@@ -49,12 +33,18 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
   const openLaptop = useStore((s) => s.openLaptop)
   const goOverview = useStore((s) => s.goOverview)
   const focusOn = useStore((s) => s.focusOn)
+  const setInfoCard = useStore((s) => s.setInfoCard)
+  const openQuickView = useStore((s) => s.openQuickView)
+  const startTour = useStore((s) => s.startTour)
   const { visible, done, skip } = useTypewriter(text)
 
   const choose = (option: DialogueOption) => {
     if (option.next) return setNode(option.next)
     if (option.action?.type === 'laptop') return openLaptop(option.action.page)
     if (option.action?.type === 'focus') return focusOn(option.action.spot)
+    if (option.action?.type === 'card') return setInfoCard(option.action.card)
+    if (option.action?.type === 'quickview') return openQuickView()
+    if (option.action?.type === 'tour') return startTour()
     if (option.action?.type === 'close') return goOverview()
   }
 
@@ -80,7 +70,7 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
               onClick={() => choose(option)}
               className="cursor-pointer rounded-xl border border-sky-400/30 bg-sky-400/10 px-4 py-2 text-sm font-medium text-sky-100 transition hover:bg-sky-400/25 sm:text-base"
             >
-              {option.action ? ACTION_ICONS[option.action.type === 'focus' ? option.action.spot : option.action.type] : ''}
+              {option.action ? ACTION_ICONS[actionIconKey(option.action)] : ''}
               {option.label}
             </button>
           ))}

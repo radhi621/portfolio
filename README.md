@@ -18,8 +18,11 @@ npm run build    # production build in dist/
 |---|---|
 | Name, role, summary, experience, links, GitHub username | `src/data/profile.ts` |
 | Skills (one book each on the bookshelf), projects (cork board), achievements (frame) | `src/data/profile.ts` |
+| Cat fun facts (`funFacts`) and guitar hobbies card (`hobbies`) | `src/data/profile.ts` |
 | CV PDF (download button) | put it at `public/cv.pdf` |
 | Robot conversation | `src/data/dialogue.ts` |
+| Guided tour stops and narration | `src/data/tour.ts` |
+| Sky colours per time of day (preview with `?sky=dawn\|day\|dusk\|night`) | `src/sky.ts` |
 
 ## Structure
 
@@ -35,9 +38,15 @@ src/
 
 ## Notes
 
+- The door (or the ⚡ Quick view button, or `/#quick` in the URL) opens a plain
+  2D page with everything on it — share that link with recruiters.
+
 - Every object in the room is a placeholder built from primitives. They will be
   swapped for Blender models (.glb with baked lighting) later.
 - GitHub and LinkedIn block iframes, so the GitHub page uses GitHub's public API
   and the Links page opens new tabs.
-- drei `<Html>` elements render into a stable portal (`htmlLayerRef`). Without
-  it, React 19 races the portal root and the content randomly disappears.
+- The HTML surfaces (laptop, boards) use drei `<Html occlude="blending">`: the
+  HTML sits under the canvas, which cuts a see-through hole for it, so 3D
+  objects in front cover it correctly. They render into a layer we create
+  inside R3F's event element (`scene/htmlLayer.ts`). A stable target matters:
+  if drei picks its own, React 19 races the portal root and content vanishes.

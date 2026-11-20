@@ -26,11 +26,13 @@ export function Clickable({ label, onSelect, disabled = false, children }: Click
     group.current?.traverse((obj) => {
       if (!(obj instanceof Mesh) || !(obj.material instanceof MeshStandardMaterial)) return
       const mat = obj.material
+      // Self-lit parts (eyes, indicator lights) manage their own glow.
+      if (mat.userData.keepEmissive) return
       if (mat.userData.baseEmissive === undefined) {
         mat.userData.baseEmissive = mat.emissive.clone()
         mat.userData.baseIntensity = mat.emissiveIntensity
       }
-      if (on && !mat.userData.keepEmissive) {
+      if (on) {
         mat.emissive.copy(HIGHLIGHT)
         mat.emissiveIntensity = 0.12
       } else {

@@ -17,7 +17,8 @@ function useLandscape() {
 }
 
 export function SkillsPanel() {
-  const focused = useStore((s) => s.focus === 'bookshelf')
+  // Hidden during the tour, which has its own narration panel.
+  const focused = useStore((s) => s.focus === 'bookshelf' && s.tourStep === null)
   const selectedName = useStore((s) => s.selectedSkill)
   const selectSkill = useStore((s) => s.selectSkill)
   const landscape = useLandscape()

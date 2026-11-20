@@ -1,5 +1,5 @@
 import { profile } from './profile'
-import type { LaptopPage, Spot } from '../store'
+import type { InfoCard, LaptopPage, Spot } from '../store'
 
 // The robot's conversation is a small tree of nodes. Each node has a line of
 // text and a list of options. An option either jumps to another node (`next`)
@@ -8,6 +8,9 @@ import type { LaptopPage, Spot } from '../store'
 export type DialogueAction =
   | { type: 'laptop'; page: LaptopPage }
   | { type: 'focus'; spot: Spot }
+  | { type: 'card'; card: InfoCard }
+  | { type: 'quickview' }
+  | { type: 'tour' }
   | { type: 'close' }
 
 export interface DialogueOption {
@@ -24,12 +27,14 @@ export interface DialogueNode {
 const firstName = profile.name.split(' ')[0]
 
 const mainMenu: DialogueOption[] = [
+  { label: 'Give me the tour!', action: { type: 'tour' } },
   { label: `Who is ${firstName}?`, next: 'about' },
   { label: 'Skills', action: { type: 'focus', spot: 'bookshelf' } },
   { label: 'Projects', action: { type: 'focus', spot: 'projects' } },
   { label: 'Show me the CV', action: { type: 'laptop', page: 'cv' } },
   { label: 'Visit GitHub', action: { type: 'laptop', page: 'github' } },
   { label: 'Links & contact', action: { type: 'laptop', page: 'links' } },
+  { label: 'In a hurry? Quick view', action: { type: 'quickview' } },
   { label: 'Who are you?', next: 'robot' },
   { label: 'Bye!', action: { type: 'close' } },
 ]
@@ -49,6 +54,8 @@ export const dialogue: Record<string, DialogueNode> = {
       { label: 'Read the full CV', action: { type: 'laptop', page: 'cv' } },
       { label: 'Main skills?', next: 'skills' },
       { label: 'Any achievements?', action: { type: 'focus', spot: 'achievements' } },
+      { label: 'Hobbies?', action: { type: 'card', card: 'hobbies' } },
+      { label: 'Tell me a fun fact', next: 'funfact' },
       { label: 'Back', next: 'menu' },
     ],
   },
@@ -58,6 +65,10 @@ export const dialogue: Record<string, DialogueNode> = {
       { label: 'Show me the bookshelf', action: { type: 'focus', spot: 'bookshelf' } },
       { label: 'Back', next: 'menu' },
     ],
+  },
+  funfact: {
+    text: `${profile.funFacts[0]} Psst — pet the cat on the beanbag for more!`,
+    options: [{ label: 'Back to the menu', next: 'menu' }],
   },
   robot: {
     text: "I'm a few hundred lines of code and a lot of enthusiasm. I don't use an AI model — every answer was written in advance, so I never make things up!",

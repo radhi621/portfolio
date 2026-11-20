@@ -1,7 +1,7 @@
 import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
-import { MathUtils, type Group } from 'three'
+import { MathUtils, MeshStandardMaterial, type Group } from 'three'
 import { Clickable } from './Clickable'
 import { BOOKSHELF, BOOKSHELF_POSITION } from './layout'
 import { profile, type Skill } from '../data/profile'
@@ -21,6 +21,12 @@ const BOOKS_PER_SHELF = 7
 const WOOD = '#8b5e3c'
 
 const PLAIN_COLORS = ['#7c5a43', '#556b7d', '#8a6f4d', '#4b5563', '#7a4e5a', '#5f6b4e']
+
+// Spine labels use a lit material (Text defaults to unlit), so they go dark
+// with the room when the lights are switched off. Shared by all books, so the
+// hover glow must leave it alone.
+const SPINE_MATERIAL = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 })
+SPINE_MATERIAL.userData.keepEmissive = true
 
 /** Which skill sits in each [shelf][slot], or null for a plain book. */
 function assignSkills(): (Skill | null)[][] {
@@ -125,7 +131,7 @@ function Book({ x, height, color, skill, interactive }: BookProps) {
             position={[0, 0, BOOK_DEPTH / 2 + 0.002]}
             rotation-z={Math.PI / 2}
             fontSize={Math.min(0.055, (height - 0.08) / (skill.name.length * 0.6))}
-            color="#ffffff"
+            material={SPINE_MATERIAL}
             anchorX="center"
             anchorY="middle"
           >

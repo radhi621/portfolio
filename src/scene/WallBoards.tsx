@@ -11,6 +11,7 @@ const BOARD_DEPTH = 0.05
 export function ProjectsBoard() {
   const focused = useStore((s) => s.focus === 'projects')
   const focusOn = useStore((s) => s.focusOn)
+  const lightsOn = useStore((s) => s.lightsOn)
   const { center, width, height, px } = PROJECTS_BOARD
   const frame = 0.07
 
@@ -28,7 +29,13 @@ export function ProjectsBoard() {
           <meshStandardMaterial color="#c8a273" />
         </mesh>
       </Clickable>
-      <SurfaceHtml width={width} px={px} interactive={focused} position={[0, 0, BOARD_DEPTH / 2 + 0.004]}>
+      <SurfaceHtml
+        width={width}
+        px={px}
+        interactive={focused}
+        dimmed={!lightsOn && !focused}
+        position={[0, 0, BOARD_DEPTH / 2 + 0.004]}
+      >
         <ProjectsContent interactive={focused} />
       </SurfaceHtml>
     </group>
@@ -39,6 +46,7 @@ export function ProjectsBoard() {
 export function AchievementsFrame() {
   const focused = useStore((s) => s.focus === 'achievements')
   const focusOn = useStore((s) => s.focusOn)
+  const lightsOn = useStore((s) => s.lightsOn)
   const { center, width, height, px } = ACHIEVEMENTS_FRAME
   const frame = 0.06
 
@@ -54,7 +62,13 @@ export function AchievementsFrame() {
           <meshStandardMaterial color="#fdf6e3" />
         </mesh>
       </Clickable>
-      <SurfaceHtml width={width} px={px} interactive={focused} position={[0, 0, BOARD_DEPTH / 2 + 0.004]}>
+      <SurfaceHtml
+        width={width}
+        px={px}
+        interactive={focused}
+        dimmed={!lightsOn && !focused}
+        position={[0, 0, BOARD_DEPTH / 2 + 0.004]}
+      >
         <AchievementsContent interactive={focused} />
       </SurfaceHtml>
     </group>

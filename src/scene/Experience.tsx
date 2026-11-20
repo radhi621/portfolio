@@ -1,35 +1,42 @@
+import { Atmosphere } from './Atmosphere'
 import { Bookshelf } from './Bookshelf'
 import { CameraRig } from './CameraRig'
-import { AchievementsFrame, ProjectsBoard } from './WallBoards'
+import { Door } from './Door'
 import { Laptop } from './Laptop'
+import { Lights } from './Lights'
+import { LightSwitch } from './LightSwitch'
+import { Pendant } from './Pendant'
+import { ReadingCorner } from './ReadingCorner'
 import { Robot } from './Robot'
 import { Room } from './Room'
+import { AchievementsFrame, ProjectsBoard } from './WallBoards'
+import { WallClock } from './WallClock'
+import { Window } from './Window'
 
 export function Experience() {
   return (
     <>
-      <color attach="background" args={['#14151f']} />
-      <fog attach="fog" args={['#14151f', 40, 90]} />
+      {/* No scene background: the canvas is transparent and the CSS sky
+          (ui/SkyBackdrop) shows through. */}
+      <Lights />
+      <Atmosphere />
 
-      <hemisphereLight args={['#fff4e6', '#3b3f5c', 0.9]} />
-      <directionalLight
-        position={[6, 9, 5]}
-        intensity={1.8}
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-7}
-        shadow-camera-right={7}
-        shadow-camera-top={7}
-        shadow-camera-bottom={-7}
-        shadow-bias={-0.0004}
-      />
-
+      {/* Structure + decor */}
       <Room />
+      <Window />
+      <WallClock />
+      <Pendant />
+      <ReadingCorner />
+
+      {/* Interactive */}
+      <LightSwitch />
+      <Door />
       <Bookshelf />
       <ProjectsBoard />
       <AchievementsFrame />
       <Robot />
       <Laptop />
+
       <CameraRig />
     </>
   )

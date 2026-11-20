@@ -91,6 +91,26 @@ export const profile = {
     { title: 'Hackathon — 1st place', issuer: 'Event name', year: '2024', link: '' },
     { title: 'Online course', issuer: 'Platform', year: '2023', link: '' },
   ] as Achievement[],
+
+  // The cat on the beanbag shares one of these each time it's petted.
+  funFacts: [
+    'Placeholder fun fact — edit funFacts in profile.ts!',
+    'Runs on coffee and curiosity. Mostly coffee.',
+    'Wrote their first line of code at age 12.',
+  ],
+
+  // Shown when clicking the guitar in the reading corner.
+  hobbies: [
+    { icon: '🎸', title: 'Music', text: 'Playing guitar to unwind after a long day of debugging.' },
+    { icon: '🎮', title: 'Games', text: 'Strategy and indie games — great source of UI ideas.' },
+    { icon: '📷', title: 'Photography', text: 'Street and travel photography.' },
+  ] as Hobby[],
+}
+
+export interface Hobby {
+  icon: string
+  title: string
+  text: string
 }
 
 export interface Skill {
