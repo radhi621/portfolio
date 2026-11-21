@@ -2,6 +2,7 @@ import { Atmosphere } from './Atmosphere'
 import { Bookshelf } from './Bookshelf'
 import { CameraRig } from './CameraRig'
 import { Door } from './Door'
+import { Ground } from './Ground'
 import { Laptop } from './Laptop'
 import { Lights } from './Lights'
 import { LightSwitch } from './LightSwitch'
@@ -22,6 +23,7 @@ export function Experience() {
       <Atmosphere />
 
       {/* Structure + decor */}
+      <Ground />
       <Room />
       <Window />
       <WallClock />

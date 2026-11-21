@@ -3,9 +3,9 @@ import { CanvasTexture, DoubleSide, PlaneGeometry, SRGBColorSpace } from 'three'
 import { WINDOW } from './layout'
 import { SKY, useSkyPhase, type SkyPhase } from '../sky'
 
-// Window on the left wall. The sky outside follows the visitor's local time
-// (same palette as the page backdrop): sunrise, blue sky with clouds, sunset,
-// or a starry night with a moon.
+// Frosted window on the left wall. The glass glows in the sky's colours for
+// the visitor's local time (same palette as the page backdrop), with a soft
+// bright patch where the sun or moon is, but shows no scenery.
 
 const FRAME = 0.08
 const DEPTH = 0.1
@@ -13,17 +13,17 @@ const DEPTH = 0.1
 export function Window() {
   const { center, width, height } = WINDOW
   const phase = useSkyPhase()
-  const sky = useMemo(() => makeSkyTexture(phase), [phase])
-  useEffect(() => () => sky.dispose(), [sky])
+  const glass = useMemo(() => makeFrostedTexture(phase), [phase])
+  useEffect(() => () => glass.dispose(), [glass])
   const curtain = useMemo(() => makeCurtainGeometry(0.55, height + 0.55), [height])
 
   return (
     // Rotate so local +z faces into the room (+x) and local x runs along the wall.
     <group position={[center.x + 0.01, center.y, center.z]} rotation-y={Math.PI / 2}>
-      {/* Sky (unlit: it's light coming in from outside) */}
+      {/* Frosted glass (unlit: it's light coming in from outside) */}
       <mesh position={[0, 0, 0.005]}>
         <planeGeometry args={[width, height]} />
-        <meshBasicMaterial map={sky} toneMapped={false} />
+        <meshBasicMaterial map={glass} toneMapped={false} />
       </mesh>
 
       {/* Frame */}
@@ -99,15 +99,29 @@ function makeCurtainGeometry(width: number, height: number) {
   return geo
 }
 
-/** Paint the sky for a phase on a canvas (no image files needed). */
-function makeSkyTexture(phase: SkyPhase) {
+/** Where the sun or moon glows through the glass, as fractions of width/height. */
+const GLOW_AT: Record<SkyPhase, [number, number]> = {
+  dawn: [0.25, 0.72],
+  day: [0.72, 0.25],
+  dusk: [0.75, 0.72],
+  night: [0.7, 0.28],
+}
+
+/**
+ * Paint frosted glass for a phase on a canvas (no image files needed): the
+ * sky's colours, softened and milky, with a diffuse glow where the sun or
+ * moon is and a fine grain. Nothing outside is recognisable.
+ */
+function makeFrostedTexture(phase: SkyPhase) {
   const palette = SKY[phase]
+  const night = phase === 'night'
   const canvas = document.createElement('canvas')
   canvas.width = 512
   canvas.height = 384
   const ctx = canvas.getContext('2d')!
   const { width: w, height: h } = canvas
 
+  // Sky colours, top to bottom.
   const gradient = ctx.createLinearGradient(0, 0, 0, h)
   gradient.addColorStop(0, palette.top)
   gradient.addColorStop(0.6, palette.middle)
@@ -115,76 +129,34 @@ function makeSkyTexture(phase: SkyPhase) {
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, w, h)
 
-  const sun = (x: number, y: number, r: number, core: string, haloColor: string) => {
-    const halo = ctx.createRadialGradient(x, y, r * 0.3, x, y, r * 3)
-    halo.addColorStop(0, haloColor)
-    halo.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = halo
-    ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = core
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.fill()
+  // Diffuse glow of the sun or moon scattered by the glass.
+  const [gx, gy] = GLOW_AT[phase]
+  const glow = ctx.createRadialGradient(gx * w, gy * h, 0, gx * w, gy * h, w * 0.6)
+  glow.addColorStop(0, night ? 'rgba(220,225,255,0.45)' : 'rgba(255,250,235,0.85)')
+  glow.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = glow
+  ctx.fillRect(0, 0, w, h)
+
+  // Milky frosting: lightens and washes out the colours (less at night, so
+  // the glass doesn't glow brighter than the dark sky behind it).
+  ctx.fillStyle = night ? 'rgba(200,210,255,0.12)' : 'rgba(255,255,255,0.42)'
+  ctx.fillRect(0, 0, w, h)
+
+  // Fine grain (deterministic so it doesn't shimmer between renders).
+  let seed = 11
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  for (let i = 0; i < 9000; i++) {
+    ctx.fillStyle = rand() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.05)'
+    ctx.fillRect(rand() * w, rand() * h, 1.5, 1.5)
   }
 
-  const clouds = (color: string, list: [number, number, number][]) => {
-    ctx.fillStyle = color
-    for (const [cx, cy, s] of list) {
-      for (const [dx, dy, r] of [
-        [0, 0, 30],
-        [32, -10, 34],
-        [66, 2, 28],
-        [30, 12, 26],
-      ]) {
-        ctx.beginPath()
-        ctx.arc(cx + dx * s, cy + dy * s, r * s, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    }
-  }
-
-  if (phase === 'day') {
-    sun(380, 90, 34, '#fff6d5', 'rgba(255,244,200,1)')
-    clouds('rgba(255,255,255,0.92)', [
-      [110, 120, 1],
-      [250, 210, 0.8],
-      [430, 260, 0.7],
-    ])
-  } else if (phase === 'dawn' || phase === 'dusk') {
-    // Big low sun near the horizon: left at dawn, right at dusk
-    sun(phase === 'dawn' ? 120 : 390, 290, 40, '#ffe3a3', 'rgba(255,190,120,0.9)')
-    clouds('rgba(255,190,190,0.55)', [
-      [60, 110, 0.9],
-      [300, 160, 0.7],
-    ])
-  } else {
-    // Stars (deterministic pseudo-random so it's stable between renders)
-    let seed = 7
-    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-    for (let i = 0; i < 90; i++) {
-      ctx.fillStyle = `rgba(255,255,255,${0.4 + rand() * 0.6})`
-      ctx.beginPath()
-      ctx.arc(rand() * w, rand() * h * 0.85, rand() * 1.6 + 0.4, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    // Crescent moon: a full disc with a sky-coloured disc cutting into it
-    ctx.fillStyle = '#fdf6d8'
-    ctx.beginPath()
-    ctx.arc(370, 100, 36, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.fillStyle = palette.top
-    ctx.beginPath()
-    ctx.arc(386, 90, 32, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
-  // Distant hills
-  ctx.fillStyle = palette.hills
-  ctx.beginPath()
-  ctx.moveTo(0, h)
-  for (let x = 0; x <= w; x += 8) ctx.lineTo(x, h - 50 - Math.sin(x / 70) * 22 - Math.sin(x / 23) * 6)
-  ctx.lineTo(w, h)
-  ctx.fill()
+  // A faint diagonal sheen so it reads as glass.
+  const sheen = ctx.createLinearGradient(0, 0, w, h)
+  sheen.addColorStop(0.3, 'rgba(255,255,255,0)')
+  sheen.addColorStop(0.42, 'rgba(255,255,255,0.12)')
+  sheen.addColorStop(0.5, 'rgba(255,255,255,0)')
+  ctx.fillStyle = sheen
+  ctx.fillRect(0, 0, w, h)
 
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace

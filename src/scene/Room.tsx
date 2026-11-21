@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Instance, Instances, RoundedBox } from '@react-three/drei'
 import { MathUtils, Vector3, type Group, type Mesh, type MeshBasicMaterial } from 'three'
 import { DESK_HEIGHT, DESK_POSITION, DOOR, PLANT_POSITION, ROOM_SIZE, WAINSCOT_HEIGHT, WALL_HEIGHT } from './layout'
 import { useStore } from '../store'
+import { FLOOR_TILE_SIZE, makeWoodFloorTexture } from './woodFloor'
 
 // Placeholder room built from primitives. Each piece will later be replaced
 // by a model exported from Blender (with baked lighting).
@@ -13,11 +14,7 @@ const half = ROOM_SIZE / 2
 export function Room() {
   return (
     <group>
-      {/* Floor */}
-      <mesh position={[0, -0.1, 0]} receiveShadow>
-        <boxGeometry args={[ROOM_SIZE, 0.2, ROOM_SIZE]} />
-        <meshStandardMaterial color="#b98b62" />
-      </mesh>
+      <Floor />
 
       {/* Back wall */}
       <mesh position={[0, WALL_HEIGHT / 2, -half - 0.1]} receiveShadow>
@@ -25,9 +22,10 @@ export function Room() {
         <meshStandardMaterial color="#e7ded1" />
       </mesh>
 
-      {/* Left wall */}
-      <mesh position={[-half - 0.1, WALL_HEIGHT / 2, 0]} receiveShadow>
-        <boxGeometry args={[0.2, WALL_HEIGHT, ROOM_SIZE + 0.4]} />
+      {/* Left wall: runs from behind the back wall (to close the corner) to
+          the front edge of the floor, flush with it. */}
+      <mesh position={[-half - 0.1, WALL_HEIGHT / 2, -0.1]} receiveShadow>
+        <boxGeometry args={[0.2, WALL_HEIGHT, ROOM_SIZE + 0.2]} />
         <meshStandardMaterial color="#d9cfc1" />
       </mesh>
 
@@ -48,6 +46,35 @@ export function Room() {
       <StickyNotes />
       <Plant position={PLANT_POSITION} />
     </group>
+  )
+}
+
+// --- Floor -------------------------------------------------------------------
+
+/**
+ * Floor slab: wooden planks on top, plain wood on the edges. A box has one
+ * material per face (+x, -x, +y, -y, +z, -z); only the top gets the planks,
+ * since the thin sides would squash the texture.
+ */
+function Floor() {
+  const planks = useMemo(() => {
+    const texture = makeWoodFloorTexture()
+    texture.repeat.set(ROOM_SIZE / FLOOR_TILE_SIZE, ROOM_SIZE / FLOOR_TILE_SIZE)
+    return texture
+  }, [])
+  useEffect(() => () => planks.dispose(), [planks])
+
+  return (
+    <mesh position={[0, -0.1, 0]} receiveShadow>
+      <boxGeometry args={[ROOM_SIZE, 0.2, ROOM_SIZE]} />
+      {[0, 1, 2, 3, 4, 5].map((face) =>
+        face === 2 ? (
+          <meshStandardMaterial key={face} attach="material-2" map={planks} roughness={0.7} />
+        ) : (
+          <meshStandardMaterial key={face} attach={`material-${face}`} color="#8a6343" />
+        ),
+      )}
+    </mesh>
   )
 }
 

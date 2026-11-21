@@ -18,6 +18,8 @@ export interface SkyPalette {
   glowAt: string
   /** Distant hills painted in the window. */
   hills: string
+  /** The ground outside the room (unlit, so it follows the time of day, not the room's light switch). */
+  ground: string
   /** Light coming in through the window. */
   windowLight: { color: string; intensity: number }
 }
@@ -30,6 +32,7 @@ export const SKY: Record<SkyPhase, SkyPalette> = {
     glow: 'rgba(255, 205, 150, 0.55)',
     glowAt: '15% 90%',
     hills: '#5b7a5a',
+    ground: '#f0dccd',
     windowLight: { color: '#ffd2a8', intensity: 0.9 },
   },
   day: {
@@ -39,6 +42,7 @@ export const SKY: Record<SkyPhase, SkyPalette> = {
     glow: 'rgba(255, 250, 220, 0.65)',
     glowAt: '85% 8%',
     hills: '#6aa865',
+    ground: '#eef2f5',
     windowLight: { color: '#cfe8ff', intensity: 1.2 },
   },
   dusk: {
@@ -48,6 +52,7 @@ export const SKY: Record<SkyPhase, SkyPalette> = {
     glow: 'rgba(255, 170, 110, 0.5)',
     glowAt: '85% 90%',
     hills: '#4a4560',
+    ground: '#b99aa5',
     windowLight: { color: '#ffb38a', intensity: 0.9 },
   },
   night: {
@@ -57,6 +62,7 @@ export const SKY: Record<SkyPhase, SkyPalette> = {
     glow: 'rgba(170, 180, 255, 0.18)',
     glowAt: '82% 12%',
     hills: '#121a33',
+    ground: '#1c2140',
     windowLight: { color: '#8796ff', intensity: 0.6 },
   },
 }

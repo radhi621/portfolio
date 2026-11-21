@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { CameraControls, CameraControlsImpl } from '@react-three/drei'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import {
@@ -10,6 +10,7 @@ import {
   getLaptopScreen,
   PROJECTS_BOARD,
   ROBOT_POSITION,
+  ROOM_SIZE,
   SCREEN,
   type Surface,
 } from './layout'
@@ -54,6 +55,15 @@ const NO_LIMITS = {
 }
 
 const UP = new Vector3(0, 1, 0)
+
+// Hard bounds for the camera, checked every frame as a backstop to the orbit
+// limits: never below the ground, never behind the back wall (z = -5) or the
+// left wall (x = -5). Every shot in getShot() is inside these bounds.
+const MIN_CAMERA_Y = 0.5
+const WALL_MARGIN = 0.3
+const MIN_CAMERA_X = -ROOM_SIZE / 2 + WALL_MARGIN
+const MIN_CAMERA_Z = -ROOM_SIZE / 2 + WALL_MARGIN
+const cameraEnd = new Vector3()
 
 /** Distance at which a `width` x `height` area fills the view. */
 function fitDistance(camera: PerspectiveCamera, width: number, height: number) {
@@ -159,15 +169,32 @@ export function CameraRig() {
     const { position, target } = getShot(focus, camera, touring)
 
     // Limits clamp programmatic moves too, so lift them while flying around.
+    // Input stays off for the whole flight: with the limits lifted, a drag
+    // mid-flight could swing the camera under the ground or behind the walls.
     Object.assign(c, NO_LIMITS)
-    c.enabled = focus === 'overview'
+    c.enabled = false
 
     c.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, true).then(() => {
       // Only restore limits if no newer move started in the meantime.
-      if (id === move.current && focus === 'overview') Object.assign(c, overviewLimits(camera.aspect))
+      if (id === move.current && focus === 'overview') {
+        Object.assign(c, overviewLimits(camera.aspect))
+        c.enabled = true
+      }
     })
     // Re-run on resize so the laptop shot keeps fitting the screen.
   }, [focus, touring, camera, size.width, size.height])
+
+  // Backstop: if the camera is ever headed outside the safe bounds, pull its
+  // destination back in (the target stays put, so the view just adjusts).
+  useFrame(() => {
+    const c = controls.current
+    if (!c) return
+    const end = c.getPosition(cameraEnd, true)
+    const x = Math.max(end.x, MIN_CAMERA_X)
+    const y = Math.max(end.y, MIN_CAMERA_Y)
+    const z = Math.max(end.z, MIN_CAMERA_Z)
+    if (x !== end.x || y !== end.y || z !== end.z) c.setPosition(x, y, z, true)
+  })
 
   return (
     <CameraControls
