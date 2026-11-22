@@ -29,6 +29,7 @@ npm run build    # production build in dist/
 ```
 src/
   data/        profile + dialogue tree (content only)
+  scene/house/ the retro-computer house outside (case, CRT monitor, floppy door, keyboard porch, mouse)
   scene/       3D: Room, Robot, Laptop, Bookshelf, WallBoards, CameraRig, Clickable, layout constants
   laptop/      the fake browser shown on the laptop screen + its pages
   boards/      HTML shown on the projects board and achievements frame
@@ -37,6 +38,10 @@ src/
 ```
 
 ## Notes
+
+- Visitors start outside a retro-computer house (`src/scene/house/`): click
+  the floppy-disk door (or "Go inside") to enter the room. `/#room` skips the
+  house and opens straight in the room.
 
 - The door (or the ⚡ Quick view button, or `/#quick` in the URL) opens a plain
   2D page with everything on it — share that link with recruiters.

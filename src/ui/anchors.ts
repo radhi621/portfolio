@@ -4,3 +4,4 @@ import { createRef } from 'react'
 // (see scene/ScreenAnchor.tsx).
 export const robotHintRef = createRef<HTMLDivElement>()
 export const catBubbleRef = createRef<HTMLDivElement>()
+export const doorHintRef = createRef<HTMLDivElement>()

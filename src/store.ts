@@ -8,11 +8,29 @@ export type Focus = 'overview' | 'robot' | 'laptop' | Spot
 export type LaptopPage = 'home' | 'cv' | 'github' | 'links'
 /** Small pop-up cards that open without moving the camera. */
 export type InfoCard = 'hobbies'
+/** Outside = the retro-computer house; inside = the room. */
+export type Place = 'outside' | 'inside'
 
 /** How long the door takes to swing open before the Quick View appears. */
 const DOOR_OPEN_MS = 650
 
+// Going inside: the floppy door slides open and the camera flies at it, the
+// screen fades to dark, the room swaps in behind the fade, then it fades back.
+const ENTER_FADE_MS = 700
+const ENTER_SWITCH_MS = 1250
+/** Going back outside: fade out, swap, fade in. */
+const LEAVE_SWITCH_MS = 450
+
+/** Deep link: portfolio.com/#room skips the house and starts in the room. */
+const START_INSIDE = window.location.hash === '#room'
+
 interface PortfolioState {
+  /** Whether the visitor is outside the house or inside the room. */
+  place: Place
+  /** True while the floppy door opens and the camera flies in. */
+  entering: boolean
+  /** Full-screen dark fade, used to hide the swap between outside and inside. */
+  fading: boolean
   /** Where the camera is looking. */
   focus: Focus
   /** Which "app" is open on the laptop screen. */
@@ -38,6 +56,10 @@ interface PortfolioState {
   /** Index into tourSteps while the guided tour runs, else null. */
   tourStep: number | null
 
+  /** Open the floppy door and go into the room. */
+  enterHouse: () => void
+  /** Step back outside to the house. */
+  leaveHouse: () => void
   goOverview: () => void
   talkToRobot: () => void
   openLaptop: (page?: LaptopPage) => void
@@ -61,6 +83,9 @@ interface PortfolioState {
 }
 
 export const useStore = create<PortfolioState>((set, get) => ({
+  place: START_INSIDE ? 'inside' : 'outside',
+  entering: false,
+  fading: false,
   focus: 'overview',
   laptopPage: 'home',
   dialogueNode: null,
@@ -74,6 +99,28 @@ export const useStore = create<PortfolioState>((set, get) => ({
   catPets: 0,
   infoCard: null,
   tourStep: null,
+
+  enterHouse: () => {
+    const s = get()
+    if (s.place === 'inside' || s.entering) return
+    set({ entering: true, hovered: null })
+    setTimeout(() => set({ fading: true }), ENTER_FADE_MS)
+    setTimeout(() => set({ place: 'inside', entering: false, fading: false, focus: 'overview' }), ENTER_SWITCH_MS)
+  },
+  leaveHouse: () => {
+    const s = get()
+    if (s.place === 'outside' || s.fading) return
+    set({
+      fading: true,
+      focus: 'overview',
+      dialogueNode: null,
+      selectedSkill: null,
+      infoCard: null,
+      tourStep: null,
+      hovered: null,
+    })
+    setTimeout(() => set({ place: 'outside', fading: false }), LEAVE_SWITCH_MS)
+  },
 
   // Any navigation the visitor does themselves ends the tour (tourStep: null).
   goOverview: () => set({ focus: 'overview', dialogueNode: null, selectedSkill: null, tourStep: null }),

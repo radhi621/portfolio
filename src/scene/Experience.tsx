@@ -3,6 +3,7 @@ import { Bookshelf } from './Bookshelf'
 import { CameraRig } from './CameraRig'
 import { Door } from './Door'
 import { Ground } from './Ground'
+import { Exterior } from './house/Exterior'
 import { Laptop } from './Laptop'
 import { Lights } from './Lights'
 import { LightSwitch } from './LightSwitch'
@@ -13,17 +14,29 @@ import { Room } from './Room'
 import { AchievementsFrame, ProjectsBoard } from './WallBoards'
 import { WallClock } from './WallClock'
 import { Window } from './Window'
+import { useStore } from '../store'
 
 export function Experience() {
+  const place = useStore((s) => s.place)
   return (
     <>
       {/* No scene background: the canvas is transparent and the CSS sky
           (ui/SkyBackdrop) shows through. */}
+      <Ground />
+      {place === 'outside' ? <Exterior /> : <RoomInterior />}
+      <CameraRig />
+    </>
+  )
+}
+
+/** The room you reach through the floppy door. */
+function RoomInterior() {
+  return (
+    <>
       <Lights />
       <Atmosphere />
 
       {/* Structure + decor */}
-      <Ground />
       <Room />
       <Window />
       <WallClock />
@@ -38,8 +51,6 @@ export function Experience() {
       <AchievementsFrame />
       <Robot />
       <Laptop />
-
-      <CameraRig />
     </>
   )
 }

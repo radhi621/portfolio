@@ -8,6 +8,19 @@ import { InfoCard } from './ui/InfoCard'
 import { QuickView } from './ui/QuickView'
 import { SkyBackdrop } from './ui/SkyBackdrop'
 import { TourPanel } from './ui/TourPanel'
+import { useStore } from './store'
+
+/** Full-screen dark fade that hides the swap between outside and inside. */
+function Fade() {
+  const fading = useStore((s) => s.fading)
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-40 bg-[#0b0c12] transition-opacity duration-500"
+      style={{ opacity: fading ? 1 : 0 }}
+    />
+  )
+}
 
 export default function App() {
   return (
@@ -32,6 +45,7 @@ export default function App() {
       <TourPanel />
       <SkillsPanel />
       <InfoCard />
+      <Fade />
       <QuickView />
     </div>
   )

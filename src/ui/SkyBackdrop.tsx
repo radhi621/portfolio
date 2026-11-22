@@ -7,7 +7,8 @@ import { useStore } from '../store'
 
 export function SkyBackdrop() {
   const phase = useSkyPhase()
-  const lightsOn = useStore((s) => s.lightsOn)
+  // The room's light switch only darkens the sky while you're inside.
+  const dark = useStore((s) => !s.lightsOn && s.place === 'inside')
   const sky = SKY[phase]
 
   return (
@@ -23,7 +24,7 @@ export function SkyBackdrop() {
       />
       <div
         className="absolute inset-0 bg-[#05060d] transition-opacity duration-700"
-        style={{ opacity: lightsOn ? 0 : 0.45 }}
+        style={{ opacity: dark ? 0.45 : 0 }}
       />
     </div>
   )

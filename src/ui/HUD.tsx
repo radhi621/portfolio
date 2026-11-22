@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useStore } from '../store'
 import { profile } from '../data/profile'
-import { catBubbleRef, robotHintRef } from './anchors'
+import { catBubbleRef, doorHintRef, robotHintRef } from './anchors'
 
 const CAT_BUBBLE_MS = 5000
 const PILL =
@@ -13,6 +13,11 @@ export function HUD() {
   const openQuickView = useStore((s) => s.openQuickView)
   const startTour = useStore((s) => s.startTour)
   const touring = useStore((s) => s.tourStep !== null)
+  const place = useStore((s) => s.place)
+  const busy = useStore((s) => s.entering || s.fading)
+  const enterHouse = useStore((s) => s.enterHouse)
+  const leaveHouse = useStore((s) => s.leaveHouse)
+  const overview = focus === 'overview' && !busy
 
   // Esc closes the top-most layer: Quick View, then a card, then the tour or any zoom.
   useEffect(() => {
@@ -32,7 +37,7 @@ export function HUD() {
     <>
       <div
         className={`pointer-events-none absolute top-0 left-0 p-4 transition-opacity duration-500 sm:p-6 ${
-          focus === 'overview' ? 'opacity-100' : 'opacity-0'
+          overview ? 'opacity-100' : 'opacity-0'
         }`}
       >
         {/* Shadow keeps the label readable on a bright daytime sky */}
@@ -52,12 +57,24 @@ export function HUD() {
         </button>
       )}
 
-      {focus === 'overview' && (
+      {overview && (
         <div className="absolute top-4 right-4 flex gap-2 sm:top-6 sm:right-6">
           {/* Icon-only on phones so the buttons don't collide with the name label */}
-          <button onClick={startTour} className={PILL} title="Let Bolt show you around" aria-label="Guided tour">
-            🧭<span className="ml-1.5 hidden sm:inline">Tour</span>
-          </button>
+          {place === 'outside' ? (
+            // Same as clicking the floppy door (also reachable by keyboard).
+            <button onClick={enterHouse} className={PILL} title="Go into the room" aria-label="Go inside">
+              🚪<span className="ml-1.5 hidden sm:inline">Go inside</span>
+            </button>
+          ) : (
+            <>
+              <button onClick={leaveHouse} className={PILL} title="Back to the house" aria-label="Go outside">
+                🏠<span className="ml-1.5 hidden sm:inline">Outside</span>
+              </button>
+              <button onClick={startTour} className={PILL} title="Let Bolt show you around" aria-label="Guided tour">
+                🧭<span className="ml-1.5 hidden sm:inline">Tour</span>
+              </button>
+            </>
+          )}
           {/* Shortcut to the plain 2D page (same as walking through the door) */}
           <button onClick={openQuickView} className={PILL} title="Everything on one plain page" aria-label="Quick view">
             ⚡<span className="ml-1.5 hidden sm:inline">Quick view</span>
@@ -66,6 +83,7 @@ export function HUD() {
       )}
 
       <HoverTooltip />
+      <DoorHint />
       <RobotHint />
       <CatBubble />
     </>
@@ -74,12 +92,26 @@ export function HUD() {
 
 /** First-visit bubble above the robot (positioned by the scene's ScreenAnchor). */
 function RobotHint() {
-  const show = useStore((s) => !s.hasMetRobot && s.focus === 'overview')
+  const show = useStore((s) => !s.hasMetRobot && s.focus === 'overview' && s.place === 'inside' && !s.fading)
   return (
     <div ref={robotHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
       {show && (
         <div className="animate-bounce rounded-full bg-white px-4 py-2 text-sm font-semibold whitespace-nowrap text-slate-900 shadow-lg">
           Click me to say hi 👋
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Bubble above the floppy door outside (positioned by the scene's ScreenAnchor). */
+function DoorHint() {
+  const show = useStore((s) => s.place === 'outside' && !s.entering && !s.fading && !s.quickView)
+  return (
+    <div ref={doorHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
+      {show && (
+        <div className="animate-bounce rounded-full bg-white px-4 py-2 text-sm font-semibold whitespace-nowrap text-slate-900 shadow-lg">
+          Click the floppy to come in 💾
         </div>
       )}
     </div>
