@@ -5,8 +5,9 @@ import { useSkyPhase, type SkyPhase } from '../../sky'
 import { doorHintRef } from '../../ui/anchors'
 import { FloppyDoor } from './FloppyDoor'
 import { GiantMouse } from './GiantMouse'
-import { CASE, DOORWAY, SCREEN_CENTER } from './houseLayout'
+import { CASE, DOORWAY, PRINTER, SCREEN_CENTER } from './houseLayout'
 import { KeyboardPorch } from './KeyboardPorch'
+import { Printer } from './Printer'
 import { RetroHouse } from './RetroHouse'
 
 // The first thing visitors see: the retro-computer house, standing on the
@@ -53,11 +54,13 @@ export function Exterior() {
       />
 
       <group position-y={BASE_Y}>
-        <ContactShadow />
+        <ContactShadow position={[0.4, 0.005, 0.9]} size={[CASE.width + 4.5, CASE.depth + 5]} />
+        <ContactShadow position={[PRINTER.position.x, 0.005, PRINTER.position.z - 0.3]} size={[3.6, 3.4]} />
         <RetroHouse />
         <FloppyDoor />
         <KeyboardPorch />
         <GiantMouse />
+        <Printer />
       </group>
 
       <ScreenAnchor position={DOOR_HINT} target={doorHintRef} />
@@ -66,28 +69,28 @@ export function Exterior() {
 }
 
 /**
- * Soft dark patch under the house. The ground is unlit (it follows the sky),
- * so it can't receive real shadows; this keeps the house from looking pasted on.
+ * Soft dark patch under an object. The ground is unlit (it follows the sky),
+ * so it can't receive real shadows; this keeps things from looking pasted on.
  */
-function ContactShadow() {
+function ContactShadow({ position, size }: { position: [number, number, number]; size: [number, number] }) {
   const texture = useMemo(() => {
-    const size = 128
+    const px = 128
     const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = size
+    canvas.width = canvas.height = px
     const ctx = canvas.getContext('2d')!
-    const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
+    const g = ctx.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2)
     g.addColorStop(0, 'rgba(0,0,0,0.5)')
     g.addColorStop(0.55, 'rgba(0,0,0,0.3)')
     g.addColorStop(1, 'rgba(0,0,0,0)')
     ctx.fillStyle = g
-    ctx.fillRect(0, 0, size, size)
+    ctx.fillRect(0, 0, px, px)
     return new CanvasTexture(canvas)
   }, [])
   useEffect(() => () => texture.dispose(), [texture])
 
   return (
-    <mesh position={[0.4, 0.005, 0.9]} rotation-x={-Math.PI / 2} raycast={() => null}>
-      <planeGeometry args={[CASE.width + 4.5, CASE.depth + 5]} />
+    <mesh position={position} rotation-x={-Math.PI / 2} raycast={() => null}>
+      <planeGeometry args={size} />
       <meshBasicMaterial map={texture} transparent depthWrite={false} />
     </mesh>
   )

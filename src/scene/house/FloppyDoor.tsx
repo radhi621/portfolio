@@ -1,7 +1,7 @@
 import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
-import { MathUtils, MeshStandardMaterial, type Group, type MeshBasicMaterial, type PointLight } from 'three'
+import { AdditiveBlending, MathUtils, MeshStandardMaterial, type Group, type MeshBasicMaterial, type PointLight } from 'three'
 import { Clickable } from '../Clickable'
 import { useStore } from '../../store'
 import { BEIGE, BEIGE_DARK, CASE_FRONT_Z, DOOR_SLIDE, DOORWAY } from './houseLayout'
@@ -9,7 +9,8 @@ import { BEIGE, BEIGE_DARK, CASE_FRONT_Z, DOOR_SLIDE, DOORWAY } from './houseLay
 // The front door is a giant floppy disk. Clicking it slides its metal shutter
 // open, then the whole disk slides sideways into the drive-bay pocket next to
 // it, revealing a warm, lit doorway. (The camera flies in meanwhile; see
-// CameraRig and the store's enterHouse.)
+// CameraRig and the store's enterHouse.) Until then the disk pulses with a
+// soft green glow, so first-time visitors can tell it's the thing to click.
 
 const DISK = { width: DOORWAY.width, height: DOORWAY.height, depth: 0.05 }
 const DISK_Z = CASE_FRONT_Z + 0.045
@@ -28,6 +29,8 @@ const SHUTTER_TRAVEL = 0.3
 const SHUTTER_TIME = 0.35
 const SLIDE_START = 0.3
 const SLIDE_TIME = 0.65
+/** Pulses per second, and the glow's strongest opacity. */
+const PULSE = { rate: 0.8, max: 0.65 }
 
 const LABEL_TEXT = new MeshStandardMaterial({ color: '#1f2937' })
 LABEL_TEXT.userData.keepEmissive = true
@@ -44,6 +47,7 @@ export function FloppyDoor() {
   const shutter = useRef<Group>(null)
   const led = useRef<MeshBasicMaterial>(null)
   const light = useRef<PointLight>(null)
+  const pulse = useRef<MeshBasicMaterial>(null)
   /** Seconds since the door started opening (0 while closed). */
   const t = useRef(0)
 
@@ -53,6 +57,11 @@ export function FloppyDoor() {
     if (shutter.current) shutter.current.position.x = ease(t.current / SHUTTER_TIME) * SHUTTER_TRAVEL
     if (disk.current) disk.current.position.x = DOORWAY.x + open * DOOR_SLIDE
     if (light.current) light.current.intensity = open * 4
+    if (pulse.current) {
+      const wave = (Math.sin(clock.elapsedTime * Math.PI * 2 * PULSE.rate) + 1) / 2
+      // Fades out quickly once the disk starts moving.
+      pulse.current.opacity = wave * PULSE.max * (1 - ease(t.current / 0.25))
+    }
     // Drive activity light: flickers while the disk "loads".
     if (led.current) {
       const busy = entering && Math.sin(clock.elapsedTime * 40) > 0
@@ -194,6 +203,20 @@ export function FloppyDoor() {
               portfolio.exe
             </Text>
           </Suspense>
+
+          {/* Pulsing glow over the whole front (unlit, so the hover highlight leaves it alone) */}
+          <mesh position={[0, 0, DISK.depth / 2 + 0.018]}>
+            <planeGeometry args={[DISK.width, DISK.height]} />
+            <meshBasicMaterial
+              ref={pulse}
+              color="#5dff8f"
+              transparent
+              opacity={0}
+              blending={AdditiveBlending}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
 
           {/* Write-protect hole */}
           <mesh position={[-0.43, -0.9, DISK.depth / 2 + 0.002]}>

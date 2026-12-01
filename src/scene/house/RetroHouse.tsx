@@ -1,15 +1,13 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Text } from '@react-three/drei'
-import { MeshStandardMaterial, type Group, type Mesh, type MeshBasicMaterial } from 'three'
+import { MeshStandardMaterial, type Group } from 'three'
 import { profile } from '../../data/profile'
 import {
   BEIGE,
   BEIGE_DARK,
   CASE,
   CASE_FRONT_Z,
-  CHIMNEY,
-  CHIMNEY_HEIGHT,
   MONITOR,
   MONITOR_FRONT_Z,
   NECK,
@@ -19,8 +17,8 @@ import {
 import { createTerminal } from './terminalTexture'
 
 // The house body: a beige computer case as the ground floor and a chunky CRT
-// monitor as the upper floor, with a terminal typing on its screen, a cooling
-// fan on the side and a cable "chimney" puffing pixel smoke.
+// monitor as the upper floor, with a terminal typing on its screen and a
+// cooling fan on the side.
 
 const SLOT = '#3b372f'
 
@@ -32,7 +30,6 @@ export function RetroHouse() {
     <group>
       <ComputerCase />
       <Monitor />
-      <Chimney />
     </group>
   )
 }
@@ -194,56 +191,6 @@ function Monitor() {
         <mesh key={x} position={[x, MONITOR.y + 0.27, frontZ + 0.03]} rotation-x={Math.PI / 2}>
           <cylinderGeometry args={[0.08, 0.08, 0.07, 16]} />
           <meshStandardMaterial color="#5c5545" />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
-// --- Chimney -----------------------------------------------------------------
-
-const PUFFS = 9
-
-/** A thick cable rising from the back of the monitor, puffing pixel smoke. */
-function Chimney() {
-  const puffs = useRef<(Mesh | null)[]>([])
-  const top = CHIMNEY.y + CHIMNEY_HEIGHT
-
-  useFrame(({ clock }) => {
-    puffs.current.forEach((puff, i) => {
-      if (!puff) return
-      const phase = (clock.elapsedTime * 0.22 + i / PUFFS) % 1
-      puff.position.set(
-        CHIMNEY.x + Math.sin(phase * 5 + i) * 0.25 + phase * 0.6,
-        top + 0.2 + phase * 2.4,
-        CHIMNEY.z + Math.cos(phase * 4 + i) * 0.15,
-      )
-      puff.scale.setScalar(0.6 + phase * 1.2)
-      puff.rotation.set(phase * 2, phase * 3, 0)
-      ;(puff.material as MeshBasicMaterial).opacity = Math.sin(phase * Math.PI) * 0.6
-    })
-  })
-
-  return (
-    <group>
-      <mesh position={[CHIMNEY.x, CHIMNEY.y + CHIMNEY_HEIGHT / 2, CHIMNEY.z]} castShadow>
-        <cylinderGeometry args={[0.2, 0.24, CHIMNEY_HEIGHT, 16]} />
-        <meshStandardMaterial color="#3f3b33" roughness={0.6} />
-      </mesh>
-      {/* Plug-shaped cap */}
-      <mesh position={[CHIMNEY.x, top + 0.08, CHIMNEY.z]} castShadow>
-        <boxGeometry args={[0.55, 0.18, 0.4]} />
-        <meshStandardMaterial color="#57524a" />
-      </mesh>
-      {Array.from({ length: PUFFS }, (_, i) => (
-        <mesh
-          key={i}
-          ref={(m) => {
-            puffs.current[i] = m
-          }}
-        >
-          <boxGeometry args={[0.22, 0.22, 0.22]} />
-          <meshBasicMaterial color="#e5e7eb" transparent opacity={0} depthWrite={false} />
         </mesh>
       ))}
     </group>

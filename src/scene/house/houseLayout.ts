@@ -36,12 +36,12 @@ export const DOORWAY_CENTER = new Vector3(DOORWAY.x, DOORWAY.bottom + DOORWAY.he
 /** The keyboard porch in front of the house. Its key tops are level with the doorway. */
 export const PORCH = { width: 5.4, depth: 2.0, x: -0.4 }
 
+/** Dot-matrix printer in front of the house, turned towards the camera (prints the CV). */
+// Off to the right, so its printed page never hides the floppy door.
+export const PRINTER = { position: new Vector3(5.0, 0, 6.2), rotationY: 0.5 }
+
 /** Giant mouse beside the house (shortcut to the Quick View). */
 export const MOUSE_POSITION = new Vector3(4.3, 0, 3.4)
-
-/** Chimney: a thick cable rising from the back of the monitor. */
-export const CHIMNEY = new Vector3(1.3, MONITOR.y + MONITOR.height - 0.3, MONITOR.z - MONITOR.depth / 2 - 0.6)
-export const CHIMNEY_HEIGHT = 1.5
 
 // --- Camera shots outside ------------------------------------------------------
 
