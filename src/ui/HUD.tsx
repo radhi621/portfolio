@@ -4,8 +4,7 @@ import { profile } from '../data/profile'
 import { catBubbleRef, doorHintRef, robotHintRef } from './anchors'
 
 const CAT_BUBBLE_MS = 5000
-const PILL =
-  'cursor-pointer rounded-full border border-white/15 bg-slate-900/80 px-4 py-2 text-sm font-medium text-white backdrop-blur transition hover:bg-slate-800'
+const BUTTON = 'term-btn px-3 py-1.5 text-sm'
 
 export function HUD() {
   const focus = useStore((s) => s.focus)
@@ -40,20 +39,17 @@ export function HUD() {
           overview ? 'opacity-100' : 'opacity-0'
         }`}
       >
-        {/* Shadow keeps the label readable on a bright daytime sky */}
-        <div style={{ textShadow: '0 1px 6px rgb(0 0 0 / 0.45)' }}>
-          <div className="text-lg font-bold text-white sm:text-xl">{profile.name}</div>
-          <div className="text-sm text-white/75">{profile.role}</div>
+        {/* A small terminal, so it stays readable on any sky or ground */}
+        <div className="term-panel px-3 py-2">
+          <div className="term-bright term-glow text-base font-bold sm:text-lg">&gt; {profile.name}</div>
+          <div className="text-xs sm:text-sm">{profile.role}</div>
         </div>
       </div>
 
       {/* The tour panel has its own Skip button */}
       {focus !== 'overview' && !touring && (
-        <button
-          onClick={goOverview}
-          className="absolute top-4 right-4 cursor-pointer rounded-full border border-white/15 bg-slate-900/80 px-5 py-2 text-sm font-medium text-white backdrop-blur transition hover:bg-slate-800 sm:top-6 sm:right-6"
-        >
-          ← Back <span className="ml-1 hidden text-slate-400 sm:inline">Esc</span>
+        <button onClick={goOverview} className={`${BUTTON} absolute top-4 right-4 sm:top-6 sm:right-6`}>
+          ← Back <span className="term-dim ml-1 hidden sm:inline">[Esc]</span>
         </button>
       )}
 
@@ -62,21 +58,21 @@ export function HUD() {
           {/* Icon-only on phones so the buttons don't collide with the name label */}
           {place === 'outside' ? (
             // Same as clicking the floppy door (also reachable by keyboard).
-            <button onClick={enterHouse} className={PILL} title="Go into the room" aria-label="Go inside">
+            <button onClick={enterHouse} className={BUTTON} title="Go into the room" aria-label="Go inside">
               🚪<span className="ml-1.5 hidden sm:inline">Go inside</span>
             </button>
           ) : (
             <>
-              <button onClick={leaveHouse} className={PILL} title="Back to the house" aria-label="Go outside">
+              <button onClick={leaveHouse} className={BUTTON} title="Back to the house" aria-label="Go outside">
                 🏠<span className="ml-1.5 hidden sm:inline">Outside</span>
               </button>
-              <button onClick={startTour} className={PILL} title="Let Bolt show you around" aria-label="Guided tour">
+              <button onClick={startTour} className={BUTTON} title="Let Bolt show you around" aria-label="Guided tour">
                 🧭<span className="ml-1.5 hidden sm:inline">Tour</span>
               </button>
             </>
           )}
           {/* Shortcut to the plain 2D page (same as walking through the door) */}
-          <button onClick={openQuickView} className={PILL} title="Everything on one plain page" aria-label="Quick view">
+          <button onClick={openQuickView} className={BUTTON} title="Everything on one plain page" aria-label="Quick view">
             ⚡<span className="ml-1.5 hidden sm:inline">Quick view</span>
           </button>
         </div>
@@ -95,11 +91,7 @@ function RobotHint() {
   const show = useStore((s) => !s.hasMetRobot && s.focus === 'overview' && s.place === 'inside' && !s.fading)
   return (
     <div ref={robotHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
-      {show && (
-        <div className="animate-bounce rounded-full bg-white px-4 py-2 text-sm font-semibold whitespace-nowrap text-slate-900 shadow-lg">
-          Click me to say hi 👋
-        </div>
-      )}
+      {show && <TerminalHint title="BOLT.EXE" text="click me to say hi" />}
     </div>
   )
 }
@@ -109,11 +101,23 @@ function DoorHint() {
   const show = useStore((s) => s.place === 'outside' && !s.entering && !s.fading && !s.quickView)
   return (
     <div ref={doorHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
-      {show && (
-        <div className="animate-bounce rounded-full bg-white px-4 py-2 text-sm font-semibold whitespace-nowrap text-slate-900 shadow-lg">
-          Click the floppy to come in 💾
-        </div>
-      )}
+      {show && <TerminalHint title="DRIVE A:" text="click the floppy to come in" />}
+    </div>
+  )
+}
+
+/** A tiny terminal window with a prompt and a blinking cursor, like the screens in the scene. */
+function TerminalHint({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="term-panel terminal-float mb-2 overflow-hidden whitespace-nowrap">
+      <div className="flex items-center justify-between gap-6 bg-[#14543a] px-2 py-0.5 text-[11px] font-bold text-[#d7ffe6]">
+        <span>{title}</span>
+        <span aria-hidden>_ □ ×</span>
+      </div>
+      <div className="term-glow px-3 py-1.5 text-sm">
+        &gt; {text}
+        <span className="terminal-cursor">█</span>
+      </div>
     </div>
   )
 }
@@ -134,9 +138,10 @@ function CatBubble() {
   return (
     <div ref={catBubbleRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
       {fact && (
-        <div className="relative max-w-60 rounded-2xl bg-white px-4 py-2.5 text-sm text-slate-900 shadow-lg">
-          <span className="font-semibold">Mrrp! 🐾</span> {fact}
-          <span className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 bg-white" />
+        <div className="term-panel relative mb-2 max-w-64 px-3 py-2 text-sm">
+          <span className="term-bright font-bold">CAT.EXE&gt; Mrrp! 🐾</span> {fact}
+          {/* Little pointer down towards the cat */}
+          <span className="absolute -bottom-[9px] left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-[#2f9c5c] bg-[#06140c]" />
         </div>
       )}
     </div>
@@ -159,9 +164,7 @@ function HoverTooltip() {
   return (
     <div ref={ref} className="pointer-events-none fixed top-0 left-0 z-20">
       {hovered && (
-        <div className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-slate-900 shadow-lg">
-          {hovered}
-        </div>
+        <div className="term-panel term-glow px-2.5 py-1 text-sm font-bold whitespace-nowrap">&gt; {hovered}</div>
       )}
     </div>
   )

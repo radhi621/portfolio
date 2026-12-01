@@ -37,55 +37,50 @@ function TourStepPanel({ index }: { index: number }) {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 sm:p-8">
+      {/* A green terminal, like the screens in the room (no window buttons) */}
       <div
-        className="pointer-events-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-slate-900/85 p-5 shadow-2xl backdrop-blur-md sm:p-6"
+        className="term-panel crt pointer-events-auto relative w-full max-w-2xl p-5 sm:p-6"
         role="dialog"
         aria-label={`Tour: ${step.title}`}
       >
         <div className="flex items-center justify-between gap-3">
-          <div className="font-mono text-sm font-semibold tracking-wider text-sky-300">🧭 BOLT'S TOUR</div>
-          <div className="flex items-center gap-1.5" aria-label={`Stop ${index + 1} of ${tourSteps.length}`}>
+          <div className="term-bright text-sm font-bold tracking-wider">BOLT'S TOUR</div>
+          {/* Progress as blocks: filled for visited stops, bright for this one */}
+          <div className="flex items-center gap-1" aria-label={`Stop ${index + 1} of ${tourSteps.length}`}>
             {tourSteps.map((_, i) => (
               <button
                 key={i}
                 onClick={() => goTo(i)}
-                className={`h-2 cursor-pointer rounded-full transition-all ${
-                  i === index ? 'w-6 bg-sky-300' : i < index ? 'w-2 bg-sky-300/60' : 'w-2 bg-white/20'
+                className={`h-3 w-3 cursor-pointer border border-[#2f9c5c] transition-colors ${
+                  i === index ? 'bg-[#b6ffd0]' : i < index ? 'bg-[#2f9c5c]' : 'bg-transparent hover:bg-[#14543a]'
                 }`}
                 aria-label={`Go to stop ${i + 1}`}
               />
             ))}
+            <span className="ml-2 text-xs text-[#2f9c5c]">
+              {index + 1}/{tourSteps.length}
+            </span>
           </div>
         </div>
 
-        <h2 className="mt-3 text-lg font-bold text-white sm:text-xl">{step.title}</h2>
+        <h2 className="term-bright mt-3 text-lg font-bold sm:text-xl">C:\TOUR&gt; {step.title}</h2>
         <p
           onClick={skip}
-          className="mt-1 min-h-[3.5rem] cursor-pointer font-mono text-sm leading-relaxed text-slate-100 sm:text-base"
+          className="term-glow mt-1 min-h-[3.5rem] cursor-pointer text-sm leading-relaxed sm:text-base"
         >
           {visible}
-          {!done && <span className="ml-0.5 inline-block h-4 w-2 animate-pulse bg-sky-300 align-middle" />}
+          <span className={done ? 'terminal-cursor' : undefined}>█</span>
         </p>
 
-        <div className="mt-4 flex items-center gap-2">
-          <button
-            onClick={endTour}
-            className="cursor-pointer rounded-lg px-3 py-2 text-sm text-slate-400 hover:bg-white/5 hover:text-white"
-          >
-            Skip tour
+        <div className="mt-4 flex items-center gap-2 text-sm font-bold">
+          <button onClick={endTour} className="cursor-pointer px-2 py-2 text-[#2f9c5c] hover:text-[#6dff9e]">
+            [ Skip tour ]
           </button>
           <div className="flex-1" />
-          <button
-            onClick={() => goTo(index - 1)}
-            disabled={index === 0}
-            className="cursor-pointer rounded-xl border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 transition hover:bg-white/10 disabled:cursor-default disabled:opacity-30"
-          >
+          <button onClick={() => goTo(index - 1)} disabled={index === 0} className="term-btn px-3 py-1.5">
             ← Back
           </button>
-          <button
-            onClick={() => goTo(index + 1)}
-            className="cursor-pointer rounded-xl bg-sky-400 px-5 py-2 text-sm font-semibold text-slate-900 transition hover:bg-sky-300"
-          >
+          <button onClick={() => goTo(index + 1)} className="term-btn term-btn-primary px-4 py-1.5">
             {isLast ? 'Finish ✓' : 'Next →'}
           </button>
         </div>

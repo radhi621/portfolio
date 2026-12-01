@@ -29,6 +29,69 @@ body,
     radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.45) 100%);
 }
 
+/* Terminal look shared by every 2D panel and button (matches the green screens in the scene) */
+.term-panel {
+  background: rgb(6 20 12 / 0.95);
+  border: 2px solid #2f9c5c;
+  box-shadow: 0 0 22px rgb(93 255 143 / 0.28);
+  color: #6dff9e;
+  font-family: var(--font-mono);
+}
+.term-glow {
+  text-shadow: 0 0 6px rgb(93 255 143 / 0.6);
+}
+.term-bright {
+  color: #b6ffd0;
+}
+.term-dim {
+  color: #3fae6c;
+}
+.term-btn {
+  cursor: pointer;
+  border: 2px solid #2f9c5c;
+  background: rgb(6 20 12 / 0.92);
+  color: #6dff9e;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  transition: background-color 0.15s, color 0.15s;
+}
+.term-btn:hover {
+  background: #14543a;
+}
+.term-btn:disabled {
+  cursor: default;
+  opacity: 0.3;
+  background: transparent;
+}
+.term-btn-primary,
+.term-btn-active {
+  border-color: #6dff9e;
+  background: #6dff9e;
+  color: #06140c;
+}
+.term-btn-primary:hover,
+.term-btn-active:hover {
+  background: #b6ffd0;
+}
+
+/* Terminal-style hint bubbles: a blinking block cursor and a gentle bob */
+.terminal-cursor {
+  animation: terminal-blink 1s steps(1) infinite;
+}
+@keyframes terminal-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.terminal-float {
+  animation: terminal-float 2.4s ease-in-out infinite;
+}
+@keyframes terminal-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
 /* Thin scrollbars inside the computer screen */
 .laptop-scroll::-webkit-scrollbar {
   width: 8px;

@@ -1,24 +1,13 @@
-import { dialogue, type DialogueAction, type DialogueOption } from '../data/dialogue'
+import { useEffect } from 'react'
+import { dialogue, type DialogueOption } from '../data/dialogue'
 import { useStore } from '../store'
 import { useTypewriter } from './useTypewriter'
 
-/** Little icon in front of options that move the camera somewhere. */
-const ACTION_ICONS: Record<string, string> = {
-  laptop: '🖥️ ',
-  bookshelf: '💾 ',
-  projects: '📌 ',
-  achievements: '🏆 ',
-  hobbies: '🎸 ',
-  quickview: '⚡ ',
-  tour: '🧭 ',
-  close: '',
-}
+// Bolt's chat, as a green terminal: his line types out, then the options
+// appear as a numbered menu. Click an option or press its number.
 
-function actionIconKey(action: DialogueAction) {
-  if (action.type === 'focus') return action.spot
-  if (action.type === 'card') return action.card
-  return action.type
-}
+/** Keys for the options, in order (the tenth is 0, like a keyboard's number row). */
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
 
 export function DialogueBox() {
   const nodeId = useStore((s) => s.dialogueNode)
@@ -48,29 +37,38 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
     if (option.action?.type === 'close') return goOverview()
   }
 
+  // Number keys pick an option once the line has finished typing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const index = KEYS.indexOf(e.key)
+      if (!done || index < 0 || index >= options.length) return
+      e.preventDefault()
+      choose(options[index])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4 sm:p-8">
-      <div className="pointer-events-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-slate-900/85 p-5 shadow-2xl backdrop-blur-md sm:p-6">
-        <div className="mb-2 font-mono text-sm font-semibold tracking-wider text-sky-300">BOLT</div>
-        <p
-          onClick={skip}
-          className="min-h-[3.5rem] cursor-pointer font-mono text-base leading-relaxed text-slate-100 sm:text-lg"
-        >
+      <div className="term-panel crt pointer-events-auto relative w-full max-w-2xl p-5 sm:p-6">
+        <div className="term-bright mb-2 text-sm font-bold tracking-wider">BOLT&gt;</div>
+        <p onClick={skip} className="term-glow min-h-[3.5rem] cursor-pointer text-base leading-relaxed sm:text-lg">
           {visible}
-          {!done && <span className="ml-0.5 inline-block h-5 w-2 animate-pulse bg-sky-300 align-middle" />}
+          <span className={done ? 'terminal-cursor' : undefined}>█</span>
         </p>
         <div
-          className={`mt-4 flex flex-wrap gap-2 transition-opacity duration-300 ${
+          className={`mt-4 grid grid-cols-2 gap-1.5 transition-opacity duration-300 sm:gap-2 ${
             done ? 'opacity-100' : 'pointer-events-none opacity-0'
           }`}
         >
-          {options.map((option) => (
+          {options.map((option, i) => (
             <button
               key={option.label}
               onClick={() => choose(option)}
-              className="cursor-pointer rounded-xl border border-sky-400/30 bg-sky-400/10 px-4 py-2 text-sm font-medium text-sky-100 transition hover:bg-sky-400/25 sm:text-base"
+              className="term-btn flex items-baseline gap-1.5 px-2 py-1 text-left text-xs sm:gap-2 sm:px-3 sm:py-1.5 sm:text-base"
             >
-              {option.action ? ACTION_ICONS[actionIconKey(option.action)] : ''}
+              {KEYS[i] && <span className="term-dim">[{KEYS[i]}]</span>}
               {option.label}
             </button>
           ))}
