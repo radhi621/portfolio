@@ -1,38 +1,26 @@
 import { profile } from '../data/profile'
 
-// HTML rendered inside the certificate frame (1040x760 px).
+// HTML rendered on the amber achievements monitor (1040x760 px).
 
 export function AchievementsContent({ interactive }: { interactive: boolean }) {
   return (
-    <div className="h-full w-full bg-[#fdf6e3] p-6 font-serif text-[#3b2f1e]">
-      <div
-        className={`flex h-full flex-col border-[6px] border-double border-[#b8913a] px-12 py-8 ${
-          interactive ? 'overflow-y-auto' : 'overflow-hidden'
-        }`}
-      >
-        <div className="text-center">
-          <div className="text-2xl tracking-[0.4em] text-[#b8913a]">★ ★ ★</div>
-          <h1 className="mt-1 text-6xl font-bold tracking-wide">Achievements</h1>
-          <div className="mx-auto mt-4 h-px w-2/3 bg-[#b8913a]" />
-        </div>
+    <div className="crt relative h-full w-full bg-[#170d02] font-mono text-[#ffb84d]">
+      <div className={`h-full w-full p-10 ${interactive ? 'overflow-y-auto' : 'overflow-hidden'}`}>
+        <h1 className="text-center text-5xl font-bold tracking-widest">*** HIGH SCORES ***</h1>
+        <div className="mt-3 text-center text-3xl text-[#d98f2b]">Achievements</div>
 
-        <ul className="mt-8 space-y-6">
-          {profile.achievements.map((a) => (
-            <li key={a.title} className="flex items-baseline gap-5">
-              <span className="text-4xl">🏆</span>
+        <ul className="mt-8 space-y-7">
+          {profile.achievements.map((a, i) => (
+            <li key={a.title} className="flex items-baseline gap-6">
+              <span className="text-4xl font-bold">{i + 1}.</span>
               <div className="flex-1">
-                <div className="text-4xl font-semibold">{a.title}</div>
-                <div className="mt-1 font-sans text-2xl text-[#7a6646]">
+                <div className="text-4xl font-bold text-[#ffd9a0]">{a.title}</div>
+                <div className="mt-1 text-2xl text-[#d98f2b]">
                   {a.issuer} · {a.year}
                 </div>
               </div>
               {a.link && (
-                <a
-                  href={a.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-sans text-2xl font-semibold text-[#9a7425] underline"
-                >
+                <a href={a.link} target="_blank" rel="noreferrer" className="text-2xl font-bold underline">
                   View ↗
                 </a>
               )}

@@ -3,8 +3,8 @@ import { profile } from '../data/profile'
 import { categoryColor, skillCategories as categories } from '../data/skillColors'
 import { useStore } from '../store'
 
-// Shown while the camera is on the bookshelf. Lists every skill (so it also
-// works without clicking tiny books) and details the selected one.
+// Shown while the camera is on the memory rack. Lists every skill (so it also
+// works without clicking tiny RAM sticks) and details the selected one.
 
 function useLandscape() {
   const [landscape, setLandscape] = useState(() => window.innerWidth >= window.innerHeight)
@@ -35,8 +35,8 @@ export function SkillsPanel() {
       }`}
     >
       <div>
-        <h2 className="text-xl font-bold text-white">📚 Skills</h2>
-        <p className="text-sm text-slate-400">Click a book to pull it off the shelf.</p>
+        <h2 className="text-xl font-bold text-white">💾 Skills</h2>
+        <p className="text-sm text-slate-400">Click a RAM stick to pull it out.</p>
       </div>
 
       {selected && (

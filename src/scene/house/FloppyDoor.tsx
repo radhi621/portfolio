@@ -159,7 +159,7 @@ export function FloppyDoor() {
           <group ref={shutter}>
             <mesh position={[-0.05, 0.64, DISK.depth / 2 + 0.008]}>
               <boxGeometry args={[0.62, 0.72, 0.012]} />
-              <meshStandardMaterial color="#c7cdd6" metalness={0.7} roughness={0.3} />
+              <meshStandardMaterial color="#c7cdd6" metalness={0.25} roughness={0.4} />
             </mesh>
           </group>
 

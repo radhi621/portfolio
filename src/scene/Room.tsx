@@ -1,89 +1,55 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Instance, Instances, RoundedBox } from '@react-three/drei'
 import { MathUtils, Vector3, type Group, type Mesh, type MeshBasicMaterial } from 'three'
 import { DESK_HEIGHT, DESK_POSITION, DOOR, PLANT_POSITION, ROOM_SIZE, WAINSCOT_HEIGHT, WALL_HEIGHT } from './layout'
 import { useStore } from '../store'
-import { FLOOR_TILE_SIZE, makeWoodFloorTexture } from './woodFloor'
+import { Capacitor } from './Capacitor'
+import { CircuitBoard } from './CircuitBoard'
+import { BEIGE, BEIGE_DARK, CHIP, GOLD } from './retro'
 
-// Placeholder room built from primitives. Each piece will later be replaced
-// by a model exported from Blender (with baked lighting).
+// The inside of the old PC, built from primitives: a circuit-board floor, sheet
+// metal walls with fins and vents, and a desk standing on brass standoffs.
 
 const half = ROOM_SIZE / 2
 
 export function Room() {
   return (
     <group>
-      <Floor />
+      <CircuitBoard />
 
       {/* Back wall */}
       <mesh position={[0, WALL_HEIGHT / 2, -half - 0.1]} receiveShadow>
         <boxGeometry args={[ROOM_SIZE, WALL_HEIGHT, 0.2]} />
-        <meshStandardMaterial color="#e7ded1" />
+        <meshStandardMaterial color="#d6ccb2" roughness={0.7} />
       </mesh>
 
       {/* Left wall: runs from behind the back wall (to close the corner) to
           the front edge of the floor, flush with it. */}
       <mesh position={[-half - 0.1, WALL_HEIGHT / 2, -0.1]} receiveShadow>
         <boxGeometry args={[0.2, WALL_HEIGHT, ROOM_SIZE + 0.2]} />
-        <meshStandardMaterial color="#d9cfc1" />
+        <meshStandardMaterial color="#cabfa4" roughness={0.7} />
       </mesh>
 
       <Wainscoting />
 
-      {/* Rug under the robot */}
-      <mesh position={[0, 0.01, 0.4]} rotation-x={-Math.PI / 2} receiveShadow>
-        <circleGeometry args={[1.8, 48]} />
-        <meshStandardMaterial color="#5b6c8f" />
-      </mesh>
-      <mesh position={[0, 0.012, 0.4]} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[1.45, 1.55, 48]} />
-        <meshStandardMaterial color="#8fa0c4" />
-      </mesh>
+      <CaseDetails />
+      <RibbonCable />
 
       <Desk />
       <Chair />
       <StickyNotes />
-      <Plant position={PLANT_POSITION} />
+      <CapacitorBank position={PLANT_POSITION} />
     </group>
-  )
-}
-
-// --- Floor -------------------------------------------------------------------
-
-/**
- * Floor slab: wooden planks on top, plain wood on the edges. A box has one
- * material per face (+x, -x, +y, -y, +z, -z); only the top gets the planks,
- * since the thin sides would squash the texture.
- */
-function Floor() {
-  const planks = useMemo(() => {
-    const texture = makeWoodFloorTexture()
-    texture.repeat.set(ROOM_SIZE / FLOOR_TILE_SIZE, ROOM_SIZE / FLOOR_TILE_SIZE)
-    return texture
-  }, [])
-  useEffect(() => () => planks.dispose(), [planks])
-
-  return (
-    <mesh position={[0, -0.1, 0]} receiveShadow>
-      <boxGeometry args={[ROOM_SIZE, 0.2, ROOM_SIZE]} />
-      {[0, 1, 2, 3, 4, 5].map((face) =>
-        face === 2 ? (
-          <meshStandardMaterial key={face} attach="material-2" map={planks} roughness={0.7} />
-        ) : (
-          <meshStandardMaterial key={face} attach={`material-${face}`} color="#8a6343" />
-        ),
-      )}
-    </mesh>
   )
 }
 
 // --- Walls -------------------------------------------------------------------
 
-const PANEL_COLOR = '#b89c7a'
-const BATTEN_COLOR = '#a88b69'
-const TRIM_COLOR = '#f3ede4'
-const BATTEN_SPACING = 0.55
+const PANEL_COLOR = '#6f7068'
+const BATTEN_COLOR = '#a3a498'
+const TRIM_COLOR = '#b5aa8d'
+const BATTEN_SPACING = 0.2
 
 // How far each layer sticks out from the wall. Every layer has its own depth
 // so no two faces are coplanar (coplanar faces z-fight = flicker).
@@ -119,8 +85,8 @@ function wallBox(wall: Run['wall'], length: number, height: number, depth: numbe
 }
 
 /**
- * Wood panelling on the lower part of both walls, topped with a chair rail,
- * with white baseboards. The vertical battens are instanced (one draw call).
+ * Heatsink fins on the lower part of both walls, between two beige rails. The
+ * fins are instanced (one draw call).
  */
 function Wainscoting() {
   const battens = useMemo(() => {
@@ -173,7 +139,64 @@ function Wainscoting() {
   )
 }
 
-/** A few sticky notes on the wall beside the laptop. */
+/** Vent slots and screws in the sheet-metal walls. */
+function CaseDetails() {
+  const slots = useMemo(() => {
+    const list: { position: [number, number, number]; rotationY: number }[] = []
+    for (let along = -4.4; along <= 4.4; along += 0.2) {
+      list.push({ position: onWall('back', along, 4.4, 0.002), rotationY: 0 })
+      list.push({ position: onWall('left', along, 4.4, 0.002), rotationY: Math.PI / 2 })
+    }
+    return list
+  }, [])
+  const screws: [number, number, number][] = []
+  for (const wall of ['back', 'left'] as const) {
+    for (const along of [-4.75, 4.75]) for (const y of [1.4, 4.8]) screws.push(onWall(wall, along, y, -0.02))
+  }
+
+  return (
+    <group>
+      <Instances limit={slots.length} frustumCulled={false}>
+        <boxGeometry args={[0.08, 0.42, 0.01]} />
+        <meshStandardMaterial color="#2e2b25" />
+        {slots.map((slot, i) => (
+          <Instance key={i} position={slot.position} rotation-y={slot.rotationY} />
+        ))}
+      </Instances>
+      <Instances limit={screws.length} frustumCulled={false}>
+        <sphereGeometry args={[0.045, 12, 8]} />
+        <meshStandardMaterial color="#a9a798" roughness={0.6} />
+        {screws.map((position, i) => (
+          <Instance key={i} position={position} />
+        ))}
+      </Instances>
+    </group>
+  )
+}
+
+/** Flat grey ribbon cable from the projects monitor down to the board. */
+function RibbonCable() {
+  const wires = 12
+  const height = 1.75
+  return (
+    <group position={[-1.5, 0, -half + 0.085]}>
+      {Array.from({ length: wires }, (_, i) => (
+        <mesh key={i} position={[(i - (wires - 1) / 2) * 0.05, height / 2, 0]}>
+          <boxGeometry args={[0.044, height, 0.03]} />
+          {/* One red wire marks pin 1 */}
+          <meshStandardMaterial color={i === 0 ? '#b3362b' : '#8b8d90'} roughness={0.8} />
+        </mesh>
+      ))}
+      {/* Connector on the board */}
+      <mesh position={[0, 0.08, 0.02]} castShadow>
+        <boxGeometry args={[0.78, 0.16, 0.14]} />
+        <meshStandardMaterial color={CHIP} />
+      </mesh>
+    </group>
+  )
+}
+
+/** A few sticky notes on the wall beside the computer. */
 function StickyNotes() {
   const notes = [
     { x: 3.35, y: 1.95, color: '#fde047', rot: 0.06 },
@@ -199,7 +222,7 @@ function Desk() {
     <group position={DESK_POSITION}>
       <mesh position={[0, DESK_HEIGHT - 0.03, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.6, 0.06, 1.15]} />
-        <meshStandardMaterial color="#6b4f3a" />
+        <meshStandardMaterial color={BEIGE_DARK} roughness={0.7} />
       </mesh>
       {[
         [-legX, legZ],
@@ -208,8 +231,9 @@ function Desk() {
         [legX, -legZ],
       ].map(([x, z], i) => (
         <mesh key={i} position={[x, (DESK_HEIGHT - 0.06) / 2, z]} castShadow>
-          <boxGeometry args={[0.07, DESK_HEIGHT - 0.06, 0.07]} />
-          <meshStandardMaterial color="#3f2f24" />
+          {/* Hexagonal brass standoffs */}
+          <cylinderGeometry args={[0.06, 0.06, DESK_HEIGHT - 0.06, 6]} />
+          <meshStandardMaterial color={GOLD} metalness={0.35} roughness={0.4} flatShading />
         </mesh>
       ))}
       {/* Mug, steaming */}
@@ -223,16 +247,26 @@ function Desk() {
       </mesh>
       <Steam position={[0.95, DESK_HEIGHT + 0.17, 0.2]} />
 
-      {/* Stack of books */}
+      {/* Stack of floppy disks */}
       {[
-        { y: 0.03, color: '#1d4ed8', w: 0.34, rot: 0.05 },
-        { y: 0.085, color: '#b91c1c', w: 0.3, rot: -0.12 },
-        { y: 0.135, color: '#15803d', w: 0.32, rot: 0.2 },
-      ].map((b) => (
-        <mesh key={b.color} position={[1.0, DESK_HEIGHT + b.y, -0.3]} rotation-y={b.rot} castShadow>
-          <boxGeometry args={[b.w, 0.05, 0.24]} />
-          <meshStandardMaterial color={b.color} />
-        </mesh>
+        { y: 0.012, color: '#232b3d', rot: 0.05 },
+        { y: 0.036, color: '#7a2f2a', rot: -0.14 },
+        { y: 0.06, color: '#2d5a3f', rot: 0.2 },
+      ].map((f) => (
+        <group key={f.color} position={[1.0, DESK_HEIGHT + f.y, -0.3]} rotation-y={f.rot}>
+          <mesh castShadow>
+            <boxGeometry args={[0.28, 0.02, 0.28]} />
+            <meshStandardMaterial color={f.color} />
+          </mesh>
+          <mesh position={[0, 0.011, -0.09]}>
+            <boxGeometry args={[0.14, 0.004, 0.09]} />
+            <meshStandardMaterial color="#c7cdd6" />
+          </mesh>
+          <mesh position={[0, 0.011, 0.06]}>
+            <boxGeometry args={[0.2, 0.004, 0.12]} />
+            <meshStandardMaterial color="#f5efe0" />
+          </mesh>
+        </group>
       ))}
 
       <Headphones position={[-0.85, DESK_HEIGHT, 0.32]} />
@@ -240,15 +274,15 @@ function Desk() {
       <group position={[-1.0, DESK_HEIGHT, -0.25]}>
         <mesh position={[0, 0.02, 0]} castShadow>
           <cylinderGeometry args={[0.13, 0.15, 0.04, 20]} />
-          <meshStandardMaterial color="#1f2937" />
+          <meshStandardMaterial color={BEIGE_DARK} />
         </mesh>
         <mesh position={[0, 0.3, 0]} castShadow>
           <cylinderGeometry args={[0.015, 0.015, 0.56, 8]} />
-          <meshStandardMaterial color="#1f2937" />
+          <meshStandardMaterial color={BEIGE_DARK} />
         </mesh>
         <mesh position={[0.08, 0.58, 0]} rotation-z={-0.9} castShadow>
           <coneGeometry args={[0.12, 0.2, 20, 1, true]} />
-          <meshStandardMaterial color="#facc15" side={2} />
+          <meshStandardMaterial color={BEIGE} side={2} />
         </mesh>
         {/* The bulb's light lives in Lights.tsx (it reacts to the wall switch). */}
       </group>
@@ -324,10 +358,10 @@ function Chair() {
   return (
     <group ref={ref} position={CHAIR_HOME} rotation-y={Math.PI + 0.25}>
       <RoundedBox args={[0.6, 0.08, 0.6]} radius={0.03} position={[0, 0.55, 0]} castShadow>
-        <meshStandardMaterial color="#334155" />
+        <meshStandardMaterial color="#4d5a52" />
       </RoundedBox>
       <RoundedBox args={[0.6, 0.7, 0.08]} radius={0.03} position={[0, 0.95, 0.28]} castShadow>
-        <meshStandardMaterial color="#334155" />
+        <meshStandardMaterial color="#4d5a52" />
       </RoundedBox>
       <mesh position={[0, 0.27, 0]} castShadow>
         <cylinderGeometry args={[0.04, 0.04, 0.5, 8]} />
@@ -341,21 +375,13 @@ function Chair() {
   )
 }
 
-function Plant({ position }: { position: Vector3 }) {
+/** Three electrolytic capacitors soldered to the board. */
+function CapacitorBank({ position }: { position: Vector3 }) {
   return (
     <group position={position}>
-      <mesh position={[0, 0.25, 0]} castShadow>
-        <cylinderGeometry args={[0.28, 0.22, 0.5, 20]} />
-        <meshStandardMaterial color="#c2410c" />
-      </mesh>
-      <mesh position={[0, 0.85, 0]} castShadow>
-        <icosahedronGeometry args={[0.5, 1]} />
-        <meshStandardMaterial color="#16a34a" flatShading />
-      </mesh>
-      <mesh position={[0.2, 1.25, 0.1]} castShadow>
-        <icosahedronGeometry args={[0.32, 1]} />
-        <meshStandardMaterial color="#22c55e" flatShading />
-      </mesh>
+      <Capacitor position={[-0.12, 0, -0.2]} radius={0.27} height={1.35} color="#1d3f73" />
+      <Capacitor position={[0.2, 0, 0.3]} radius={0.22} height={0.95} color="#2b2b30" />
+      <Capacitor position={[0.42, 0, -0.28]} radius={0.17} height={0.6} color="#1d3f73" />
     </group>
   )
 }

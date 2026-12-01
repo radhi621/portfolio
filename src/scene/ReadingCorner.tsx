@@ -1,6 +1,8 @@
-import { useRef } from 'react'
+import { Suspense, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MathUtils, Vector3, type Group, type Mesh } from 'three'
+import { Instance, Instances, Text } from '@react-three/drei'
+import { MathUtils, MeshStandardMaterial, Vector3, type Group, type Mesh } from 'three'
+import { Capacitor } from './Capacitor'
 import { Clickable } from './Clickable'
 import { ScreenAnchor } from './ScreenAnchor'
 import {
@@ -11,12 +13,14 @@ import {
   READING_RUG,
   SIDE_TABLE_POSITION,
 } from './layout'
+import { CHIP, GOLD, SOLDER } from './retro'
 import { useStore } from '../store'
 import { catBubbleRef } from '../ui/anchors'
 
-// Cosy corner in the front-right of the room: rug, beanbag with a sleeping
-// cat (click to pet → fun fact), side table, floor lamp and a guitar
-// (click → hobbies card). The floor lamp's light lives in Lights.tsx.
+// Cosy corner in the front-right of the room: a sound chip, a coin battery with
+// a cat asleep on it (click to pet → fun fact), a capacitor for a side table,
+// an LED floor lamp and a guitar (click → hobbies card). The LED's light lives
+// in Lights.tsx.
 
 /** Rotation that makes an object at the front-right face the overview camera. */
 const FACE_CAMERA = Math.PI * 0.25
@@ -24,8 +28,8 @@ const FACE_CAMERA = Math.PI * 0.25
 export function ReadingCorner() {
   return (
     <group>
-      <ReadingRug />
-      <Beanbag />
+      <SoundChip />
+      <Battery />
       <Cat />
       <SideTable />
       <FloorLamp />
@@ -34,36 +38,71 @@ export function ReadingCorner() {
   )
 }
 
-function ReadingRug() {
+const CHIP_HEIGHT = 0.03
+const CHIP_TEXT = new MeshStandardMaterial({ color: '#b9bec6' })
+
+/** A flat chip in place of a rug, with gold legs along two sides. */
+function SoundChip() {
   const { center, width, depth } = READING_RUG
+  const legs = 14
   return (
-    <group position={[center.x, 0.011, center.z]} rotation-x={-Math.PI / 2}>
-      <mesh receiveShadow>
-        <planeGeometry args={[width, depth]} />
-        <meshStandardMaterial color="#9a4a35" />
+    <group position={center}>
+      <mesh position={[0, CHIP_HEIGHT / 2, 0]} receiveShadow>
+        <boxGeometry args={[width, CHIP_HEIGHT, depth]} />
+        <meshStandardMaterial color={CHIP} roughness={0.6} />
       </mesh>
-      {[-0.6, 0, 0.6].map((y) => (
-        <mesh key={y} position={[0, y, 0.001]}>
-          <planeGeometry args={[width - 0.3, 0.08]} />
-          <meshStandardMaterial color="#e9c46a" />
-        </mesh>
-      ))}
+      <Instances limit={legs * 2} frustumCulled={false}>
+        <boxGeometry args={[0.1, 0.02, 0.16]} />
+        <meshStandardMaterial color={GOLD} metalness={0.35} roughness={0.35} />
+        {[-1, 1].flatMap((side) =>
+          Array.from({ length: legs }, (_, i) => (
+            <Instance
+              key={`${side}${i}`}
+              position={[((i + 0.5) / legs - 0.5) * (width - 0.1), 0.012, side * (depth / 2 + 0.07)]}
+            />
+          )),
+        )}
+      </Instances>
+      <Suspense fallback={null}>
+        <Text
+          position={[-0.45, CHIP_HEIGHT + 0.003, depth / 2 - 0.2]}
+          rotation-x={-Math.PI / 2}
+          fontSize={0.16}
+          letterSpacing={0.1}
+          material={CHIP_TEXT}
+          anchorX="center"
+          anchorY="middle"
+        >
+          SOUND CHIP
+        </Text>
+      </Suspense>
     </group>
   )
 }
 
-function Beanbag() {
+/** A giant coin battery (nice and warm for the cat) in its holder. */
+function Battery() {
   return (
     <group position={BEANBAG_POSITION}>
-      <mesh position={[0, 0.42, 0]} scale={[1, 0.55, 1]} castShadow receiveShadow>
-        <sphereGeometry args={[0.78, 32, 24]} />
-        <meshStandardMaterial color="#2f6f8f" roughness={0.95} />
+      <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.92, 0.98, 0.3, 40]} />
+        <meshStandardMaterial color="#1b1b1f" roughness={0.6} />
       </mesh>
-      {/* Back rest bulge */}
-      <mesh position={[0.25, 0.62, -0.32]} scale={[1, 0.8, 0.7]} castShadow>
-        <sphereGeometry args={[0.5, 24, 16]} />
-        <meshStandardMaterial color="#2a6582" roughness={0.95} />
+      <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.8, 0.84, 0.48, 48]} />
+        <meshStandardMaterial color={SOLDER} metalness={0.25} roughness={0.35} />
       </mesh>
+      <mesh position={[0, 0.796, 0]} receiveShadow>
+        <cylinderGeometry args={[0.72, 0.72, 0.012, 48]} />
+        <meshStandardMaterial color="#cfd4da" metalness={0.2} roughness={0.45} />
+      </mesh>
+      {/* Plus sign stamped on top, towards the back */}
+      {[0, Math.PI / 2].map((r) => (
+        <mesh key={r} position={[-0.42, 0.804, -0.3]} rotation-y={r}>
+          <boxGeometry args={[0.22, 0.004, 0.05]} />
+          <meshStandardMaterial color="#70757c" />
+        </mesh>
+      ))}
     </group>
   )
 }
@@ -135,18 +174,7 @@ function Cat() {
 function SideTable() {
   return (
     <group position={SIDE_TABLE_POSITION}>
-      <mesh position={[0, 0.55, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.32, 0.32, 0.04, 28]} />
-        <meshStandardMaterial color="#6b4f3a" />
-      </mesh>
-      <mesh position={[0, 0.27, 0]} castShadow>
-        <cylinderGeometry args={[0.035, 0.05, 0.52, 10]} />
-        <meshStandardMaterial color="#3f2f24" />
-      </mesh>
-      <mesh position={[0, 0.02, 0]}>
-        <cylinderGeometry args={[0.2, 0.22, 0.03, 20]} />
-        <meshStandardMaterial color="#3f2f24" />
-      </mesh>
+      <Capacitor radius={0.32} height={0.56} color="#1d3f73" />
       {/* Open book + mug */}
       <group position={[-0.06, 0.585, 0.04]} rotation-y={0.4}>
         {[-1, 1].map((s) => (
@@ -164,20 +192,38 @@ function SideTable() {
   )
 }
 
+/** A giant amber LED standing on its two legs. Its plastic glows when the room lights are off. */
 function FloorLamp() {
+  const glow = useStore((s) => (s.lightsOn ? 0.1 : 1.1))
   return (
     <group position={FLOOR_LAMP_POSITION}>
-      <mesh position={[0, 0.02, 0]} castShadow>
-        <cylinderGeometry args={[0.2, 0.22, 0.04, 24]} />
-        <meshStandardMaterial color="#1f2937" />
+      {/* Legs */}
+      <mesh position={[-0.07, 0.66, 0]} castShadow>
+        <boxGeometry args={[0.04, 1.32, 0.04]} />
+        <meshStandardMaterial color={SOLDER} metalness={0.25} roughness={0.4} />
       </mesh>
-      <mesh position={[0, 0.8, 0]} castShadow>
-        <cylinderGeometry args={[0.018, 0.018, 1.56, 8]} />
-        <meshStandardMaterial color="#1f2937" metalness={0.5} roughness={0.4} />
+      <mesh position={[0.07, 0.66, 0]} castShadow>
+        <boxGeometry args={[0.04, 1.32, 0.04]} />
+        <meshStandardMaterial color={SOLDER} metalness={0.25} roughness={0.4} />
       </mesh>
-      <mesh position={[0, 1.6, 0]} castShadow>
-        <cylinderGeometry args={[0.16, 0.26, 0.3, 24, 1, true]} />
-        <meshStandardMaterial color="#fef3c7" side={2} roughness={0.9} />
+      {[-0.07, 0.07].map((x) => (
+        <mesh key={x} position={[x, 0.02, 0]}>
+          <cylinderGeometry args={[0.08, 0.11, 0.04, 16]} />
+          <meshStandardMaterial color={SOLDER} roughness={0.4} />
+        </mesh>
+      ))}
+      {/* Rim, body and dome of coloured plastic */}
+      <mesh position={[0, 1.34, 0]}>
+        <cylinderGeometry args={[0.27, 0.27, 0.06, 32]} />
+        <meshStandardMaterial color="#f0a43a" emissive="#ff9a1f" emissiveIntensity={glow * 0.6} transparent opacity={0.75} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 1.5, 0]}>
+        <cylinderGeometry args={[0.22, 0.22, 0.28, 32, 1, true]} />
+        <meshStandardMaterial color="#f7b955" emissive="#ff9a1f" emissiveIntensity={glow} transparent opacity={0.5} roughness={0.2} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 1.64, 0]}>
+        <sphereGeometry args={[0.22, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#f7b955" emissive="#ff9a1f" emissiveIntensity={glow} transparent opacity={0.5} roughness={0.2} depthWrite={false} />
       </mesh>
     </group>
   )

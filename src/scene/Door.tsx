@@ -4,18 +4,21 @@ import { Text } from '@react-three/drei'
 import { MathUtils, MeshStandardMaterial, type Group } from 'three'
 import { Clickable } from './Clickable'
 import { DOOR } from './layout'
+import { BEIGE_DARK } from './retro'
 import { useStore } from '../store'
 
-// The door is the way "out" of the 3D room: it swings open and reveals the
-// Quick View — a plain 2D page with everything on one screen.
+// The door is the way "out" of the 3D room: a floppy disk, like the front door
+// outside, that swings open and reveals the Quick View — a plain 2D page with
+// everything on one screen.
 
 const SLAB_DEPTH = 0.05
+const FRONT = SLAB_DEPTH / 2
 const FRAME = 0.08
 /** Negative = swings into the room. */
 const OPEN_ANGLE = -1.25
 
-const SIGN_MATERIAL = new MeshStandardMaterial({ color: '#1f2937' })
-SIGN_MATERIAL.userData.keepEmissive = true
+const LABEL_TEXT = new MeshStandardMaterial({ color: '#1f2937' })
+LABEL_TEXT.userData.keepEmissive = true
 
 export function Door() {
   const { position, width, height } = DOOR
@@ -45,7 +48,7 @@ export function Door() {
       ].map((p, i) => (
         <mesh key={i} position={p.pos as [number, number, number]} castShadow>
           <boxGeometry args={p.size as [number, number, number]} />
-          <meshStandardMaterial color="#f3ede4" />
+          <meshStandardMaterial color={BEIGE_DARK} />
         </mesh>
       ))}
 
@@ -55,39 +58,45 @@ export function Door() {
           <group position={[width / 2, height / 2, 0]}>
             <mesh castShadow receiveShadow>
               <boxGeometry args={[width, height, SLAB_DEPTH]} />
-              <meshStandardMaterial color="#7a5235" roughness={0.7} />
+              <meshStandardMaterial color="#2a3550" roughness={0.5} />
             </mesh>
-            {/* Raised panels */}
-            {[0.45, -0.35].map((y) => (
-              <mesh key={y} position={[0, y, SLAB_DEPTH / 2 + 0.006]}>
-                <boxGeometry args={[width - 0.3, y > 0 ? 0.7 : 0.9, 0.012]} />
-                <meshStandardMaterial color="#8a6040" roughness={0.7} />
-              </mesh>
-            ))}
-            {/* Knob */}
-            <mesh position={[width / 2 - 0.1, -0.08, SLAB_DEPTH / 2 + 0.04]} castShadow>
-              <sphereGeometry args={[0.04, 16, 16]} />
-              <meshStandardMaterial color="#d4a017" metalness={0.8} roughness={0.25} />
+            {/* Metal shutter with its window */}
+            <mesh position={[0, 0.7, FRONT + 0.008]}>
+              <boxGeometry args={[0.6, 0.7, 0.016]} />
+              <meshStandardMaterial color="#c7cdd6" metalness={0.25} roughness={0.4} />
             </mesh>
-            {/* Sign */}
-            <mesh position={[0, 0.45, SLAB_DEPTH / 2 + 0.014]}>
-              <planeGeometry args={[0.6, 0.26]} />
-              <meshStandardMaterial color="#fef3c7" />
+            <mesh position={[-0.13, 0.7, FRONT + 0.018]}>
+              <planeGeometry args={[0.15, 0.48]} />
+              <meshStandardMaterial color="#4a3826" />
+            </mesh>
+            {/* Label */}
+            <mesh position={[0, -0.2, FRONT + 0.003]}>
+              <planeGeometry args={[0.85, 0.85]} />
+              <meshStandardMaterial color="#f5efe0" />
+            </mesh>
+            <mesh position={[0, 0.17, FRONT + 0.004]}>
+              <planeGeometry args={[0.85, 0.11]} />
+              <meshStandardMaterial color="#d9534f" />
+            </mesh>
+            {/* Write-protect hole */}
+            <mesh position={[-0.4, -0.98, FRONT + 0.003]}>
+              <planeGeometry args={[0.1, 0.1]} />
+              <meshStandardMaterial color="#0b0c12" />
             </mesh>
             <Suspense fallback={null}>
               <Text
-                position={[0, 0.48, SLAB_DEPTH / 2 + 0.016]}
-                fontSize={0.075}
-                material={SIGN_MATERIAL}
+                position={[0, -0.12, FRONT + 0.006]}
+                fontSize={0.115}
+                material={LABEL_TEXT}
                 anchorX="center"
                 anchorY="middle"
               >
                 QUICK VIEW
               </Text>
               <Text
-                position={[0, 0.39, SLAB_DEPTH / 2 + 0.016]}
-                fontSize={0.042}
-                material={SIGN_MATERIAL}
+                position={[0, -0.28, FRONT + 0.006]}
+                fontSize={0.06}
+                material={LABEL_TEXT}
                 anchorX="center"
                 anchorY="middle"
               >

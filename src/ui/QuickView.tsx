@@ -13,6 +13,7 @@ export function QuickView() {
   const open = useStore((s) => s.quickView)
   const openQuickView = useStore((s) => s.openQuickView)
   const close = useStore((s) => s.closeQuickView)
+  const place = useStore((s) => s.place)
 
   // Deep link: portfolio.com/#quick opens straight into the Quick View.
   useEffect(() => {
@@ -36,7 +37,7 @@ export function QuickView() {
             onClick={close}
             className="cursor-pointer rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
           >
-            ← Back to the 3D room
+            ← Back to the {place === 'outside' ? 'house' : '3D room'}
           </button>
         </div>
       </div>

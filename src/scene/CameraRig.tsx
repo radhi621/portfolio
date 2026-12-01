@@ -81,7 +81,7 @@ const UP = new Vector3(0, 1, 0)
 // Hard bounds for the camera, checked every frame as a backstop to the orbit
 // limits: never below the ground and, inside, never behind the back wall
 // (z = -5) or the left wall (x = -5). Every shot in getShot() is inside these.
-const MIN_CAMERA_Y = 0.5
+const MIN_CAMERA_Y = 0.2
 const WALL_MARGIN = 0.3
 const MIN_CAMERA_X = -ROOM_SIZE / 2 + WALL_MARGIN
 const MIN_CAMERA_Z = -ROOM_SIZE / 2 + WALL_MARGIN

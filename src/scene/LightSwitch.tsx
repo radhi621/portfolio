@@ -28,17 +28,17 @@ export function LightSwitch() {
       <Clickable label={lightsOn ? 'Turn the lights off' : 'Turn the lights on'} onSelect={toggleLights}>
         {/* Wall plate */}
         <RoundedBox args={[PLATE.width, PLATE.height, PLATE.depth]} radius={0.01} castShadow>
-          <meshStandardMaterial color="#f5f1ea" roughness={0.5} />
+          <meshStandardMaterial color="#2a2722" roughness={0.6} />
         </RoundedBox>
         {/* Recess around the rocker */}
         <mesh position={[0, 0, PLATE.depth / 2 + 0.001]}>
           <planeGeometry args={[0.11, 0.19]} />
-          <meshStandardMaterial color="#d6cfc3" />
+          <meshStandardMaterial color="#14120f" />
         </mesh>
         {/* Rocker */}
         <group ref={rocker} position={[0, 0, PLATE.depth / 2 + 0.012]}>
           <RoundedBox args={[0.09, 0.17, 0.03]} radius={0.008}>
-            <meshStandardMaterial color="#ffffff" roughness={0.4} />
+            <meshStandardMaterial color="#c0392b" roughness={0.45} />
           </RoundedBox>
           {/* Little indicator dot that glows in the dark, so it's findable at night */}
           <mesh position={[0, 0.055, 0.016]}>

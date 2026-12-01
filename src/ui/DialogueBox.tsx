@@ -4,8 +4,8 @@ import { useTypewriter } from './useTypewriter'
 
 /** Little icon in front of options that move the camera somewhere. */
 const ACTION_ICONS: Record<string, string> = {
-  laptop: '💻 ',
-  bookshelf: '📚 ',
+  laptop: '🖥️ ',
+  bookshelf: '💾 ',
   projects: '📌 ',
   achievements: '🏆 ',
   hobbies: '🎸 ',

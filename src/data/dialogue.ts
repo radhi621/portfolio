@@ -60,14 +60,14 @@ export const dialogue: Record<string, DialogueNode> = {
     ],
   },
   skills: {
-    text: `Top skills: ${profile.skills.map((s) => s.name).join(', ')}. Each book on the shelf is one of them!`,
+    text: `Top skills: ${profile.skills.map((s) => s.name).join(', ')}. Each RAM stick in the rack is one of them!`,
     options: [
-      { label: 'Show me the bookshelf', action: { type: 'focus', spot: 'bookshelf' } },
+      { label: 'Show me the memory rack', action: { type: 'focus', spot: 'bookshelf' } },
       { label: 'Back', next: 'menu' },
     ],
   },
   funfact: {
-    text: `${profile.funFacts[0]} Psst — pet the cat on the beanbag for more!`,
+    text: `${profile.funFacts[0]} Psst — pet the cat on the battery for more!`,
     options: [{ label: 'Back to the menu', next: 'menu' }],
   },
   robot: {

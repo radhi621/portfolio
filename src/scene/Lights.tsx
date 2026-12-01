@@ -39,13 +39,13 @@ export function Lights() {
   const lamps = useRef<Partial<Record<Lamp, PointLight | null>>>({})
   const bulbs = useRef<Partial<Record<Lamp, MeshStandardMaterial | null>>>({})
 
-  // A soft purple glow just in front of the laptop screen.
+  // A soft green glow just in front of the computer's screen.
   const screenGlow = useMemo(() => {
     const { center, normal } = getLaptopScreen()
     return center.clone().addScaledVector(normal, 0.35)
   }, [])
 
-  // Daylight, sunset glow or moonlight through the window, following local time.
+  // Daylight, sunset glow or moonlight through the fan opening, following local time.
   const windowLight = SKY[useSkyPhase()].windowLight
 
   useFrame((_, delta) => {
@@ -78,7 +78,7 @@ export function Lights() {
         shadow-camera-bottom={-7}
         shadow-bias={-0.0004}
       />
-      <pointLight ref={screen} position={screenGlow} intensity={DAY.screen} distance={2.5} color="#a78bfa" />
+      <pointLight ref={screen} position={screenGlow} intensity={DAY.screen} distance={2.5} color="#5dff8f" />
       <pointLight
         position={[WINDOW.center.x + 1, WINDOW.center.y, WINDOW.center.z]}
         intensity={windowLight.intensity}

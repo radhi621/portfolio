@@ -7,7 +7,7 @@ import type { Focus, LaptopPage } from '../store'
 export interface TourStep {
   /** Where the camera goes for this stop. */
   focus: Focus
-  /** For the laptop stop: which tab to show. */
+  /** For the computer stop: which tab to show. */
   laptopPage?: LaptopPage
   title: string
   text: string
@@ -19,23 +19,23 @@ export const tourSteps: TourStep[] = [
   {
     focus: 'robot',
     title: 'Welcome!',
-    text: `Hi, I'm Bolt! Let me show you around ${first}'s room. Use Next (or the → key) to move on, and Esc to leave anytime.`,
+    text: `Hi, I'm Bolt! Let me show you around inside ${first}'s old computer. Use Next (or the → key) to move on, and Esc to leave anytime.`,
   },
   {
     focus: 'bookshelf',
     title: 'Skills',
-    text: `Every coloured book on this shelf is one of ${first}'s skills — ${profile.skills.length} of them. After the tour, click a book to pull it out and read more.`,
+    text: `Every coloured RAM stick in this rack is one of ${first}'s skills — ${profile.skills.length} of them. After the tour, click a stick to pull it out and read more.`,
   },
   {
     focus: 'projects',
     title: 'Projects',
-    text: `This cork board pins ${first}'s projects. Each card links to the code or a live demo.`,
+    text: `This monitor lists ${first}'s projects. Each one links to the code or a live demo.`,
   },
   {
     focus: 'laptop',
     laptopPage: 'cv',
     title: 'CV & links',
-    text: `The laptop holds the full CV with a PDF download. The other tabs show a live GitHub profile and ways to get in touch.`,
+    text: `The computer holds the full CV with a PDF download. The other tabs show a live GitHub profile and ways to get in touch.`,
   },
   {
     focus: 'achievements',
@@ -45,12 +45,12 @@ export const tourSteps: TourStep[] = [
   {
     focus: 'corner',
     title: 'Off the clock',
-    text: `The reading corner! Click the guitar for ${first}'s hobbies — and pet the cat, she knows a few fun facts.`,
+    text: `The sound chip corner! Click the guitar for ${first}'s hobbies — and pet the cat on the warm battery, she knows a few fun facts.`,
   },
   {
     focus: 'door',
     title: 'In a hurry?',
-    text: 'This door leads to Quick View: everything on one plain page. Handy to bookmark or share with your team.',
+    text: 'This floppy-disk door leads to Quick View: everything on one plain page. Handy to bookmark or share with your team.',
   },
   {
     focus: 'robot',

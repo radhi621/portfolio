@@ -11,16 +11,11 @@ interface SurfaceHtmlProps {
   /** Clickable/scrollable only while the camera is focused on it. */
   interactive: boolean
   position?: Vector3 | [number, number, number]
-  /**
-   * HTML isn't affected by scene lighting, so surfaces that don't emit light
-   * (posters, not screens) are darkened with CSS when the room is dark.
-   */
-  dimmed?: boolean
   children: ReactNode
 }
 
 /**
- * Real HTML laid flat onto a 3D surface (laptop screen, wall boards).
+ * Real HTML laid flat onto a 3D surface (computer screen, wall monitors).
  *
  * drei's <Html transform> maps 1 world unit to 400 / distanceFactor CSS px,
  * so we pick distanceFactor so that `px.width` pixels exactly fill `width`.
@@ -33,7 +28,7 @@ interface SurfaceHtmlProps {
  * While not interactive, pointer events fall through to the 3D mesh behind,
  * so clicking the surface in the overview focuses the object.
  */
-export function SurfaceHtml({ width, px, interactive, position, dimmed = false, children }: SurfaceHtmlProps) {
+export function SurfaceHtml({ width, px, interactive, position, children }: SurfaceHtmlProps) {
   const layer = useHtmlLayer()
   if (!layer) return null
 
@@ -50,8 +45,6 @@ export function SurfaceHtml({ width, px, interactive, position, dimmed = false, 
         width: px.width,
         height: px.height,
         pointerEvents: interactive ? 'auto' : 'none',
-        filter: dimmed ? 'brightness(0.22) saturate(0.7)' : 'none',
-        transition: 'filter 0.6s ease',
       }}
     >
       {children}

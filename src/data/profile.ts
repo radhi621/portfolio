@@ -9,7 +9,7 @@ export const profile = {
   summary:
     'Short paragraph about who you are, what you build and what you are looking for. Two or three sentences is plenty.',
 
-  // Used by the GitHub page on the laptop (public API, no token needed).
+  // Used by the GitHub page on the computer (public API, no token needed).
   // 'octocat' is GitHub's demo account — replace it with your username.
   githubUsername: 'octocat',
 
@@ -39,7 +39,7 @@ export const profile = {
 
   education: [{ degree: 'Degree / Program', school: 'University', period: '2018 — 2022' }],
 
-  // Each skill becomes a labelled book on the bookshelf. Books are coloured by
+  // Each skill becomes a labelled RAM stick in the memory rack, coloured by
   // category. level: 1 (learning) to 5 (expert).
   skills: [
     { name: 'TypeScript', category: 'Languages', level: 4, note: 'Main language for frontend and Node.js work.' },
@@ -85,14 +85,14 @@ export const profile = {
     },
   ] as Project[],
 
-  // Shown in the frame above the desk.
+  // Shown on the amber monitor above the desk.
   achievements: [
     { title: 'Certificate or Award', issuer: 'Issuer', year: '2025', link: '' },
     { title: 'Hackathon — 1st place', issuer: 'Event name', year: '2024', link: '' },
     { title: 'Online course', issuer: 'Platform', year: '2023', link: '' },
   ] as Achievement[],
 
-  // The cat on the beanbag shares one of these each time it's petted.
+  // The cat on the battery shares one of these each time it's petted.
   funFacts: [
     'Placeholder fun fact — edit funFacts in profile.ts!',
     'Runs on coffee and curiosity. Mostly coffee.',

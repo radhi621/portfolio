@@ -6,7 +6,7 @@ import { CVPage } from './pages/CVPage'
 import { GitHubPage } from './pages/GitHubPage'
 import { LinksPage } from './pages/LinksPage'
 
-// A tiny fake "browser" rendered as real HTML on the laptop screen.
+// A tiny fake retro browser rendered as real HTML on the computer's screen.
 // Rendered at 1280x800 CSS px and scaled into the 3D screen.
 
 const TABS: { id: LaptopPage; label: string; icon: string }[] = [
@@ -37,20 +37,20 @@ export function LaptopScreen({ interactive }: { interactive: boolean }) {
   }
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-white font-sans text-slate-900 select-text">
-      {/* Tab strip */}
-      <div className="flex items-end gap-1 bg-slate-200 px-3 pt-2">
-        <div className="mr-3 mb-2.5 flex gap-2">
-          <span className="h-3.5 w-3.5 rounded-full bg-red-400" />
-          <span className="h-3.5 w-3.5 rounded-full bg-yellow-400" />
-          <span className="h-3.5 w-3.5 rounded-full bg-green-400" />
-        </div>
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#d8cdb2] font-sans text-slate-900 select-text">
+      {/* Title bar */}
+      <div className="flex items-center justify-between bg-[#14543a] px-4 py-1.5 font-mono text-lg font-bold text-[#d7ffe6]">
+        <span>{profile.name.toUpperCase()} — PORTFOLIO.EXE</span>
+        <span aria-hidden>_ □ ×</span>
+      </div>
+      {/* Tabs */}
+      <div className="flex items-end gap-1.5 px-3 pt-2">
         {TABS.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setPage(tab.id)}
-            className={`flex cursor-pointer items-center gap-2 rounded-t-lg px-5 py-2.5 text-lg transition-colors ${
-              page === tab.id ? 'bg-white font-semibold' : 'text-slate-600 hover:bg-slate-300'
+            className={`flex cursor-pointer items-center gap-2 border-2 border-b-0 border-[#5c5545] px-5 py-2 font-mono text-lg ${
+              page === tab.id ? 'bg-[#faf6ea] font-bold' : 'bg-[#c6ba9a] hover:bg-[#e6dcc3]'
             }`}
           >
             <span>{tab.icon}</span>
@@ -59,24 +59,26 @@ export function LaptopScreen({ interactive }: { interactive: boolean }) {
         ))}
       </div>
       {/* Address bar */}
-      <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5">
-        <span className="text-slate-400">←  →  ⟳</span>
-        <div className="flex-1 rounded-full bg-slate-100 px-4 py-1.5 font-mono text-base text-slate-600">
+      <div className="flex items-center gap-3 border-y-2 border-[#5c5545] px-4 py-2">
+        <span className="font-mono text-[#5c5545]">Address:</span>
+        <div className="flex-1 border-2 border-[#5c5545] bg-[#fffdf5] px-3 py-1 font-mono text-base text-slate-700">
           {URLS[page]}
         </div>
       </div>
       {/* Page */}
-      <div className="laptop-scroll flex-1 overflow-y-auto">{pages[page]}</div>
+      <div className="laptop-scroll flex-1 overflow-y-auto bg-[#faf6ea]">{pages[page]}</div>
     </div>
   )
 }
 
+/** Shown while nobody is using the computer: a green terminal. */
 function LockScreen() {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-500 text-white">
-      <div className="text-[110px] font-light tracking-tight">{profile.name}</div>
-      <div className="text-4xl opacity-80">{profile.role}</div>
-      <div className="mt-10 rounded-full bg-white/20 px-8 py-3 text-3xl">Click to open</div>
+    <div className="crt relative flex h-full w-full flex-col justify-center bg-[#06140c] px-20 font-mono text-[#6dff9e]">
+      <div className="text-4xl opacity-70">C:\&gt; whoami</div>
+      <div className="mt-6 text-[96px] leading-tight font-bold">{profile.name}</div>
+      <div className="mt-2 text-5xl">{profile.role}</div>
+      <div className="mt-14 text-4xl">&gt; click to open_</div>
     </div>
   )
 }

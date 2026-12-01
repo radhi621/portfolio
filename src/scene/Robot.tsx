@@ -5,6 +5,7 @@ import { MathUtils, Vector3, type Group, type Mesh, type MeshStandardMaterial } 
 import { Clickable } from './Clickable'
 import { ScreenAnchor } from './ScreenAnchor'
 import { ROBOT_POSITION } from './layout'
+import { BEIGE, BEIGE_DARK } from './retro'
 import { useStore } from '../store'
 import { robotHintRef } from '../ui/anchors'
 
@@ -12,7 +13,7 @@ import { robotHintRef } from '../ui/anchors'
 const DOCK_HEIGHT = 0.07
 const HINT_POSITION = ROBOT_POSITION.clone().add(new Vector3(0, 2.15 + DOCK_HEIGHT, 0))
 
-// Placeholder robot made of primitives. It floats, always turns to face the
+// Robot made of primitives, in the old PC's beige. It floats, always turns to face the
 // camera (i.e. the visitor), and "talks" (blinking mouth + antenna) while the
 // dialogue or tour is running.
 
@@ -108,12 +109,12 @@ export function Robot() {
           {/* Base / hover jet */}
           <mesh position={[0, 0.15, 0]} castShadow>
             <cylinderGeometry args={[0.22, 0.3, 0.2, 24]} />
-            <meshStandardMaterial color="#64748b" metalness={0.4} roughness={0.4} />
+            <meshStandardMaterial color={BEIGE_DARK} roughness={0.6} />
           </mesh>
 
           {/* Torso */}
           <RoundedBox args={[0.8, 0.75, 0.55]} radius={0.12} position={[0, 0.65, 0]} castShadow>
-            <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.35} />
+            <meshStandardMaterial color={BEIGE} roughness={0.6} />
           </RoundedBox>
           {/* Chest light */}
           <mesh position={[0, 0.7, 0.28]}>
@@ -131,7 +132,7 @@ export function Robot() {
             <group key={side} position={[side * 0.48, 0.8, 0]} rotation-z={side * 0.25}>
               <mesh position={[0, -0.22, 0]} castShadow>
                 <capsuleGeometry args={[0.07, 0.35, 4, 12]} />
-                <meshStandardMaterial color="#94a3b8" metalness={0.3} roughness={0.4} />
+                <meshStandardMaterial color={BEIGE_DARK} roughness={0.6} />
               </mesh>
             </group>
           ))}
@@ -139,7 +140,7 @@ export function Robot() {
           {/* Head */}
           <group ref={head} position={[0, 1.33, 0]}>
             <RoundedBox args={[0.78, 0.58, 0.6]} radius={0.14} castShadow>
-              <meshStandardMaterial color="#e2e8f0" metalness={0.2} roughness={0.35} />
+              <meshStandardMaterial color={BEIGE} roughness={0.6} />
             </RoundedBox>
             {/* Face screen */}
             <RoundedBox args={[0.62, 0.4, 0.05]} radius={0.06} position={[0, 0, 0.29]}>

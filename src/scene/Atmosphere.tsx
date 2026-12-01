@@ -1,7 +1,7 @@
 import { Sparkles } from '@react-three/drei'
 import { useStore } from '../store'
 
-// Floating particles: warm dust motes in daylight, glowing fireflies at night.
+// Floating particles: dust motes in daylight, glowing green sparks at night.
 // They must not be raycastable: the room-sized particle cloud would otherwise
 // sit in front of every object and get in the way of hover/click raycasts.
 
@@ -19,12 +19,12 @@ export function Atmosphere() {
       size={2.2}
       speed={0.15}
       opacity={0.35}
-      color="#fff1cf"
+      color="#e6ffe9"
       noise={0.5}
     />
   ) : (
     <Sparkles
-      key="fireflies"
+      key="sparks"
       raycast={noRaycast}
       count={40}
       scale={[8, 3, 8]}
@@ -32,7 +32,7 @@ export function Atmosphere() {
       size={4.5}
       speed={0.3}
       opacity={0.85}
-      color="#bef264"
+      color="#7dffb0"
       noise={1.2}
     />
   )

@@ -4,6 +4,7 @@ import { CameraRig } from './CameraRig'
 import { Door } from './Door'
 import { Ground } from './Ground'
 import { Exterior } from './house/Exterior'
+import { FanVent } from './FanVent'
 import { Laptop } from './Laptop'
 import { Lights } from './Lights'
 import { LightSwitch } from './LightSwitch'
@@ -13,7 +14,6 @@ import { Robot } from './Robot'
 import { Room } from './Room'
 import { AchievementsFrame, ProjectsBoard } from './WallBoards'
 import { WallClock } from './WallClock'
-import { Window } from './Window'
 import { useStore } from '../store'
 
 export function Experience() {
@@ -38,7 +38,7 @@ function RoomInterior() {
 
       {/* Structure + decor */}
       <Room />
-      <Window />
+      <FanVent />
       <WallClock />
       <Pendant />
       <ReadingCorner />

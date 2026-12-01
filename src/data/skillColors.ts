@@ -1,6 +1,6 @@
 import { profile } from './profile'
 
-// Book / chip colour per skill category (shared by the bookshelf and the panel).
+// Colour per skill category (shared by the memory rack and the panel).
 
 const CATEGORY_COLORS = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0d9488', '#db2777']
 
