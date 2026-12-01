@@ -1,0 +1,78 @@
+import { useEffect, useRef } from 'react'
+import { useStore } from '../store'
+
+// Keyboard (and screen reader) access to everything you can click in the 3D
+// scene. It's the first thing Tab reaches; hidden until then, it appears as a
+// small terminal menu in the top-left corner while any of its buttons has focus.
+
+interface Item {
+  label: string
+  run: () => void
+}
+
+export function KeyboardNav() {
+  const s = useStore()
+  const list = useRef<HTMLUListElement>(null)
+  /** Set when a menu item was used, so focus can come back after the menu changes. */
+  const used = useRef(false)
+
+  // Going inside or outside swaps the menu and removes the focused button;
+  // put focus on the new menu's first item instead of losing it.
+  useEffect(() => {
+    if (!used.current || s.entering || s.fading) return
+    used.current = false
+    if (document.activeElement === document.body) list.current?.querySelector('button')?.focus()
+  }, [s.place, s.entering, s.fading])
+
+  if (s.quickView) return null
+  const busy = s.entering || s.fading
+
+  const items: Item[] =
+    s.place === 'outside'
+      ? [
+          { label: 'Go inside (open the floppy door)', run: s.enterHouse },
+          { label: 'Print my CV (PDF)', run: s.printCv },
+          { label: 'Quick view (everything on one page)', run: s.openQuickView },
+        ]
+      : [
+          { label: 'Talk to Bolt', run: s.talkToRobot },
+          { label: 'Guided tour', run: s.startTour },
+          { label: 'Skills (memory rack)', run: () => s.focusOn('bookshelf') },
+          { label: 'Projects', run: () => s.focusOn('projects') },
+          { label: 'CV, GitHub and links (computer)', run: () => s.openLaptop() },
+          { label: 'Achievements', run: () => s.focusOn('achievements') },
+          { label: 'Hobbies', run: () => s.setInfoCard('hobbies') },
+          { label: 'Pet the cat', run: s.petCat },
+          { label: s.lightsOn ? 'Turn the lights off' : 'Turn the lights on', run: s.toggleLights },
+          { label: 'Go back outside', run: s.leaveHouse },
+          { label: 'Quick view (everything on one page)', run: s.openQuickView },
+        ]
+
+  return (
+    <nav
+      aria-label="Jump to"
+      className="sr-only fixed top-3 left-3 z-50 focus-within:not-sr-only focus-within:fixed"
+    >
+      <div className="term-panel p-3">
+        <div className="term-bright mb-2 text-sm font-bold">JUMP TO&gt;</div>
+        <ul ref={list} className="flex flex-col gap-1.5">
+          {items.map((item) => (
+            <li key={item.label}>
+              <button
+                onClick={() => {
+                  used.current = true
+                  item.run()
+                }}
+                disabled={busy}
+                className="term-btn w-full px-3 py-1 text-left text-sm"
+              >
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="term-dim mt-2 text-xs">Esc goes back · Tab moves on</div>
+      </div>
+    </nav>
+  )
+}

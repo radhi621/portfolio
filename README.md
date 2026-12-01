@@ -43,6 +43,11 @@ src/
 - Visitors start outside a retro-computer house (`src/scene/house/`): click
   the floppy-disk door (or "Go inside") to enter the room. `/#room` skips the
   house and opens straight in the room.
+- A green boot screen shows while the 3D part (loaded separately, about 320 kB
+  gzipped) downloads; the rest of the page is about 80 kB gzipped.
+- Accessibility: press Tab for a "Jump to" menu of everything clickable in the
+  scene. Visitors whose system asks for reduced motion get no decorative
+  animation and short camera moves; preview that with `?motion=reduced`.
 
 - The door (or the ⚡ Quick view button, or `/#quick` in the URL) opens a plain
   2D page with everything on it — share that link with recruiters.

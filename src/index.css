@@ -74,6 +74,13 @@ body,
   background: #b6ffd0;
 }
 
+/* A clear focus ring for keyboard users, on every button and link */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #b6ffd0;
+  outline-offset: 2px;
+}
+
 /* Terminal-style hint bubbles: a blinking block cursor and a gentle bob */
 .terminal-cursor {
   animation: terminal-blink 1s steps(1) infinite;
@@ -90,6 +97,14 @@ body,
   50% {
     transform: translateY(-5px);
   }
+}
+
+/* Visitors who asked their system for less motion (class set in device.ts) */
+.reduce-motion .terminal-float,
+.reduce-motion .terminal-cursor,
+.reduce-motion .animate-bounce,
+.reduce-motion .animate-pulse {
+  animation: none;
 }
 
 /* Thin scrollbars inside the computer screen */

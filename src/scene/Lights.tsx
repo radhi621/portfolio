@@ -11,6 +11,7 @@ import {
 import { FLOOR_LAMP_BULB, getLaptopScreen, LAMP_BULB, PENDANT_BULB, WINDOW } from './layout'
 import { SKY, useSkyPhase } from '../sky'
 import { useStore } from '../store'
+import { SHADOW_MAP_SIZE } from '../device'
 
 // All scene lighting. The wall switch controls the pendant (the "room light")
 // and the general brightness; with it off, the desk lamp and floor lamp take
@@ -71,7 +72,7 @@ export function Lights() {
         position={[6, 9, 5]}
         intensity={DAY.sun}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
         shadow-camera-left={-7}
         shadow-camera-right={7}
         shadow-camera-top={7}

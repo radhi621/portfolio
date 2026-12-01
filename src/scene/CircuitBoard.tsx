@@ -6,6 +6,7 @@ import { makeCircuitTextures, ROUTES, type Point } from './circuitFloor'
 import { ROBOT_POSITION, ROOM_SIZE } from './layout'
 import { CHIP, GOLD, PCB_EDGE, SOLDER } from './retro'
 import { useStore } from '../store'
+import { REDUCED_MOTION } from '../device'
 
 // The floor: a circuit board with glowing traces, a gold edge connector along
 // the front, small soldered parts, and the CPU that Bolt hovers over.
@@ -41,7 +42,7 @@ function Board() {
 
   useFrame(({ clock }, delta) => {
     if (!top.current) return
-    const breathe = 1 + Math.sin(clock.elapsedTime * 1.4) * 0.15
+    const breathe = REDUCED_MOTION ? 1 : 1 + Math.sin(clock.elapsedTime * 1.4) * 0.15
     const target = (lightsOn ? GLOW.on : GLOW.off) * breathe
     top.current.emissiveIntensity = MathUtils.damp(top.current.emissiveIntensity, target, 5, delta)
   })
@@ -103,6 +104,11 @@ const PATHS = ROUTES.map(({ points }) => {
 
 /** Small lights that run from the CPU along each bus. */
 function Pulses() {
+  if (REDUCED_MOTION) return null
+  return <MovingPulses />
+}
+
+function MovingPulses() {
   const dots = useRef<(Mesh | null)[]>([])
   useFrame(({ clock }) => {
     PATHS.forEach(({ parts, length }, i) => {

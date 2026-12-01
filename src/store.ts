@@ -25,6 +25,10 @@ const LEAVE_SWITCH_MS = 450
 const START_INSIDE = window.location.hash === '#room'
 
 interface PortfolioState {
+  /** The 3D scene has loaded and drawn (the boot screen waits for this). */
+  sceneReady: boolean
+  /** The printer outside is printing the CV. */
+  printing: boolean
   /** Whether the visitor is outside the house or inside the room. */
   place: Place
   /** True while the floppy door opens and the camera flies in. */
@@ -74,6 +78,10 @@ interface PortfolioState {
   openQuickView: () => void
   closeQuickView: () => void
   petCat: () => void
+  setSceneReady: () => void
+  /** Print the CV on the printer outside (it then downloads the PDF). */
+  printCv: () => void
+  finishPrint: () => void
   hideCatFact: () => void
   setInfoCard: (card: InfoCard | null) => void
   startTour: () => void
@@ -83,6 +91,8 @@ interface PortfolioState {
 }
 
 export const useStore = create<PortfolioState>((set, get) => ({
+  sceneReady: false,
+  printing: false,
   place: START_INSIDE ? 'inside' : 'outside',
   entering: false,
   fading: false,
@@ -162,6 +172,9 @@ export const useStore = create<PortfolioState>((set, get) => ({
   petCat: () => set((s) => ({ catPets: s.catPets + 1, catFact: s.catPets % profile.funFacts.length })),
   hideCatFact: () => set({ catFact: null }),
   setInfoCard: (infoCard) => set({ infoCard, dialogueNode: null, hovered: null }),
+  setSceneReady: () => set({ sceneReady: true }),
+  printCv: () => set({ printing: true, hovered: null }),
+  finishPrint: () => set({ printing: false }),
 
   startTour: () => {
     set({ hasMetRobot: true })

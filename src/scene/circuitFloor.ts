@@ -1,6 +1,7 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { profile } from '../data/profile'
 import { ROOM_SIZE } from './layout'
+import { SMALL_SCREEN } from '../device'
 
 // The room's floor is a circuit board. Its copper traces run from the CPU
 // (under Bolt) to the things they power, so they're defined here as world-space
@@ -47,8 +48,11 @@ const LABELS: { text: string; at: Point; size: number }[] = [
   { text: `${profile.name.toUpperCase()}  MAINBOARD REV 1.0`, at: [-2.6, 4.78], size: 0.19 },
 ]
 
-const SIZE = 2048
+/** Texture size: smaller on phones, to save memory and upload time. */
+const SIZE = SMALL_SCREEN ? 1024 : 2048
 const PX = SIZE / ROOM_SIZE
+/** Line widths and dot sizes below are for 2048 px; this scales them. */
+const K = SIZE / 2048
 const SPACING = 0.075
 
 /** World x/z (room centred on the origin) to texture pixels. */
@@ -104,7 +108,7 @@ export function makeCircuitTextures() {
 
   // Faint background wiring: short runs with a 45-degree bend.
   board.ctx.strokeStyle = '#0c4d35'
-  board.ctx.lineWidth = 5
+  board.ctx.lineWidth = 5 * K
   for (let i = 0; i < 150; i++) {
     const x = rand() * ROOM_SIZE - ROOM_SIZE / 2
     const z = rand() * ROOM_SIZE - ROOM_SIZE / 2
@@ -121,7 +125,7 @@ export function makeCircuitTextures() {
   for (const ctx of [board.ctx, light.ctx]) {
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
-    ctx.lineWidth = 6
+    ctx.lineWidth = 6 * K
     ctx.strokeStyle = ctx === board.ctx ? '#2f9a68' : '#35ff9a'
     for (const { points, lines } of ROUTES) {
       for (let i = 0; i < lines; i++) {
@@ -137,18 +141,18 @@ export function makeCircuitTextures() {
     const y = rand() * SIZE
     ctx.fillStyle = '#c9a545'
     ctx.beginPath()
-    ctx.arc(x, y, 6, 0, Math.PI * 2)
+    ctx.arc(x, y, 6 * K, 0, Math.PI * 2)
     ctx.fill()
     ctx.fillStyle = '#08281c'
     ctx.beginPath()
-    ctx.arc(x, y, 2.8, 0, Math.PI * 2)
+    ctx.arc(x, y, 2.8 * K, 0, Math.PI * 2)
     ctx.fill()
   }
 
   // Silkscreen: part labels and a border.
   ctx.strokeStyle = 'rgba(235,240,230,0.55)'
-  ctx.lineWidth = 4
-  ctx.strokeRect(30, 30, SIZE - 60, SIZE - 60)
+  ctx.lineWidth = 4 * K
+  ctx.strokeRect(30 * K, 30 * K, SIZE - 60 * K, SIZE - 60 * K)
   ctx.fillStyle = 'rgba(240,244,235,0.9)'
   ctx.textBaseline = 'middle'
   for (const { text, at, size } of LABELS) {

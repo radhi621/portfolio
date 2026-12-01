@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useStore } from '../store'
 import { profile } from '../data/profile'
 import { catBubbleRef, doorHintRef, robotHintRef } from './anchors'
+import { KeyboardNav } from './KeyboardNav'
 
 const CAT_BUBBLE_MS = 5000
 const BUTTON = 'term-btn px-3 py-1.5 text-sm'
@@ -34,6 +35,7 @@ export function HUD() {
 
   return (
     <>
+      <KeyboardNav />
       <div
         className={`pointer-events-none absolute top-0 left-0 p-4 transition-opacity duration-500 sm:p-6 ${
           overview ? 'opacity-100' : 'opacity-0'

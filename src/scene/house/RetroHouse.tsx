@@ -15,6 +15,7 @@ import {
   SCREEN_CENTER,
 } from './houseLayout'
 import { createTerminal } from './terminalTexture'
+import { REDUCED_MOTION } from '../../device'
 
 // The house body: a beige computer case as the ground floor and a chunky CRT
 // monitor as the upper floor, with a terminal typing on its screen and a
@@ -91,7 +92,7 @@ function ComputerCase() {
 function SideFan() {
   const blades = useRef<Group>(null)
   useFrame((_, delta) => {
-    if (blades.current) blades.current.rotation.z -= delta * 2.2
+    if (blades.current && !REDUCED_MOTION) blades.current.rotation.z -= delta * 2.2
   })
   const x = CASE.width / 2 + 0.01
   return (

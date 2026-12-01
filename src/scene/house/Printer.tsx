@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Text } from '@react-three/drei'
 import {
@@ -13,6 +13,7 @@ import {
 } from 'three'
 import { Clickable } from '../Clickable'
 import { profile } from '../../data/profile'
+import { useStore } from '../../store'
 import { BEIGE, BEIGE_DARK, PRINTER } from './houseLayout'
 
 // A dot-matrix printer beside the house. Click it: fan-fold paper feeds out
@@ -33,7 +34,10 @@ const PANEL_TEXT = new MeshStandardMaterial({ color: '#4b4436' })
 PANEL_TEXT.userData.keepEmissive = true
 
 export function Printer() {
-  const [printing, setPrinting] = useState(false)
+  // In the store, so the keyboard menu can start a print too.
+  const printing = useStore((s) => s.printing)
+  const printCv = useStore((s) => s.printCv)
+  const finishPrint = useStore((s) => s.finishPrint)
   const paper = useMemo(() => makePaperTexture(), [])
   useEffect(() => () => paper.dispose(), [paper])
   // Origin at the bottom edge, so scaling grows the page up out of the slot.
@@ -54,10 +58,10 @@ export function Printer() {
     if (!printing) return
     const id = setTimeout(() => {
       downloadCv()
-      setPrinting(false)
+      finishPrint()
     }, PRINT_SECONDS * 1000)
     return () => clearTimeout(id)
-  }, [printing])
+  }, [printing, finishPrint])
 
   // A few seconds after printing, the page feeds back in.
   useEffect(() => {
@@ -68,7 +72,12 @@ export function Printer() {
 
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime
-    if (printing && started.current === 0) started.current = t
+    // A new print: start the page from the slot and keep it out afterwards.
+    if (printing && started.current === 0) {
+      started.current = t
+      out.current = PAPER.rest
+      held.current = true
+    }
     if (!printing) started.current = 0
     const progress = printing ? MathUtils.clamp((t - started.current) / PRINT_SECONDS, 0, 1) : 1
 
@@ -88,15 +97,9 @@ export function Printer() {
     if (busy.current) busy.current.color.set(printing && Math.sin(t * 30) > 0 ? '#fbbf24' : '#3a2a0a')
   })
 
-  const start = () => {
-    out.current = PAPER.rest
-    held.current = true
-    setPrinting(true)
-  }
-
   return (
     <group position={PRINTER.position} rotation-y={PRINTER.rotationY}>
-      <Clickable label="Print my CV (PDF)" onSelect={start} disabled={printing}>
+      <Clickable label="Print my CV (PDF)" onSelect={printCv} disabled={printing}>
         {/* Body */}
         <RoundedBox
           args={[BODY.width, BODY.height, BODY.depth]}

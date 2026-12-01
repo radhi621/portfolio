@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { tourSteps } from '../data/tour'
 import { useStore } from '../store'
 import { useTypewriter } from './useTypewriter'
@@ -19,6 +19,12 @@ function TourStepPanel({ index }: { index: number }) {
   const step = tourSteps[index]
   const isLast = index === tourSteps.length - 1
   const { visible, done, skip } = useTypewriter(step.text)
+  const next = useRef<HTMLButtonElement>(null)
+
+  // Keyboard users (focus already on a button) land on Next at each stop.
+  useEffect(() => {
+    if (document.activeElement instanceof HTMLButtonElement) next.current?.focus()
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,8 +70,12 @@ function TourStepPanel({ index }: { index: number }) {
         </div>
 
         <h2 className="term-bright mt-3 text-lg font-bold sm:text-xl">C:\TOUR&gt; {step.title}</h2>
+        <p className="sr-only" aria-live="polite">
+          {step.title}. {step.text}
+        </p>
         <p
           onClick={skip}
+          aria-hidden
           className="term-glow mt-1 min-h-[3.5rem] cursor-pointer text-sm leading-relaxed sm:text-base"
         >
           {visible}
@@ -80,7 +90,7 @@ function TourStepPanel({ index }: { index: number }) {
           <button onClick={() => goTo(index - 1)} disabled={index === 0} className="term-btn px-3 py-1.5">
             ← Back
           </button>
-          <button onClick={() => goTo(index + 1)} className="term-btn term-btn-primary px-4 py-1.5">
+          <button ref={next} onClick={() => goTo(index + 1)} className="term-btn term-btn-primary px-4 py-1.5">
             {isLast ? 'Finish ✓' : 'Next →'}
           </button>
         </div>

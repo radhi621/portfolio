@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { dialogue, type DialogueOption } from '../data/dialogue'
 import { useStore } from '../store'
 import { useTypewriter } from './useTypewriter'
@@ -26,6 +26,7 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
   const openQuickView = useStore((s) => s.openQuickView)
   const startTour = useStore((s) => s.startTour)
   const { visible, done, skip } = useTypewriter(text)
+  const firstOption = useRef<HTMLButtonElement>(null)
 
   const choose = (option: DialogueOption) => {
     if (option.next) return setNode(option.next)
@@ -36,6 +37,11 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
     if (option.action?.type === 'tour') return startTour()
     if (option.action?.type === 'close') return goOverview()
   }
+
+  // Keyboard users (focus already on a button) land on the first option.
+  useEffect(() => {
+    if (done && document.activeElement instanceof HTMLButtonElement) firstOption.current?.focus()
+  }, [done])
 
   // Number keys pick an option once the line has finished typing.
   useEffect(() => {
@@ -53,7 +59,14 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4 sm:p-8">
       <div className="term-panel crt pointer-events-auto relative w-full max-w-2xl p-5 sm:p-6">
         <div className="term-bright mb-2 text-sm font-bold tracking-wider">BOLT&gt;</div>
-        <p onClick={skip} className="term-glow min-h-[3.5rem] cursor-pointer text-base leading-relaxed sm:text-lg">
+        <p className="sr-only" aria-live="polite">
+          Bolt says: {text}
+        </p>
+        <p
+          onClick={skip}
+          aria-hidden
+          className="term-glow min-h-[3.5rem] cursor-pointer text-base leading-relaxed sm:text-lg"
+        >
           {visible}
           <span className={done ? 'terminal-cursor' : undefined}>█</span>
         </p>
@@ -65,6 +78,7 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
           {options.map((option, i) => (
             <button
               key={option.label}
+              ref={i === 0 ? firstOption : undefined}
               onClick={() => choose(option)}
               className="term-btn flex items-baseline gap-1.5 px-2 py-1 text-left text-xs sm:gap-2 sm:px-3 sm:py-1.5 sm:text-base"
             >

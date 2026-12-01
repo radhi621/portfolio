@@ -4,6 +4,7 @@ import { Text } from '@react-three/drei'
 import { AdditiveBlending, MathUtils, MeshStandardMaterial, type Group, type MeshBasicMaterial, type PointLight } from 'three'
 import { Clickable } from '../Clickable'
 import { useStore } from '../../store'
+import { REDUCED_MOTION } from '../../device'
 import { BEIGE, BEIGE_DARK, CASE_FRONT_Z, DOOR_SLIDE, DOORWAY } from './houseLayout'
 
 // The front door is a giant floppy disk. Clicking it slides its metal shutter
@@ -58,7 +59,8 @@ export function FloppyDoor() {
     if (disk.current) disk.current.position.x = DOORWAY.x + open * DOOR_SLIDE
     if (light.current) light.current.intensity = open * 4
     if (pulse.current) {
-      const wave = (Math.sin(clock.elapsedTime * Math.PI * 2 * PULSE.rate) + 1) / 2
+      // A steady glow instead of a pulse for visitors who asked for less motion.
+      const wave = REDUCED_MOTION ? 0.6 : (Math.sin(clock.elapsedTime * Math.PI * 2 * PULSE.rate) + 1) / 2
       // Fades out quickly once the disk starts moving.
       pulse.current.opacity = wave * PULSE.max * (1 - ease(t.current / 0.25))
     }

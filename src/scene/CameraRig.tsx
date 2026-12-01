@@ -17,6 +17,7 @@ import {
 } from './layout'
 import { ENTRY_SHOT, EXTERIOR_OVERVIEW } from './house/houseLayout'
 import { useStore, type Focus, type Place } from '../store'
+import { REDUCED_MOTION } from '../device'
 
 const { ACTION } = CameraControlsImpl
 
@@ -246,7 +247,8 @@ export function CameraRig() {
     <CameraControls
       ref={controls}
       makeDefault
-      smoothTime={0.6}
+      // Quick, short moves for visitors who asked for less motion.
+      smoothTime={REDUCED_MOTION ? 0.12 : 0.6}
       // No panning, so visitors can't drag the room off screen.
       mouseButtons={{ left: ACTION.ROTATE, middle: ACTION.NONE, right: ACTION.NONE, wheel: ACTION.DOLLY }}
       touches={{ one: ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_DOLLY, three: ACTION.NONE }}

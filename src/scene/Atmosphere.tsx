@@ -1,5 +1,6 @@
 import { Sparkles } from '@react-three/drei'
 import { useStore } from '../store'
+import { REDUCED_MOTION } from '../device'
 
 // Floating particles: dust motes in daylight, glowing green sparks at night.
 // They must not be raycastable: the room-sized particle cloud would otherwise
@@ -8,6 +9,11 @@ import { useStore } from '../store'
 const noRaycast = () => null
 
 export function Atmosphere() {
+  if (REDUCED_MOTION) return null
+  return <Particles />
+}
+
+function Particles() {
   const lightsOn = useStore((s) => s.lightsOn)
   return lightsOn ? (
     <Sparkles

@@ -7,6 +7,7 @@ import { ScreenAnchor } from './ScreenAnchor'
 import { ROBOT_POSITION } from './layout'
 import { BEIGE, BEIGE_DARK } from './retro'
 import { useStore } from '../store'
+import { REDUCED_MOTION } from '../device'
 import { robotHintRef } from '../ui/anchors'
 
 /** Height of the charging dock the robot floats above. */
@@ -51,7 +52,7 @@ export function Robot() {
 
   useFrame(({ clock, camera }, delta) => {
     const t = clock.elapsedTime
-    if (body.current) body.current.position.y = DOCK_HEIGHT + 0.12 + Math.sin(t * 1.6) * 0.05
+    if (body.current) body.current.position.y = DOCK_HEIGHT + 0.12 + (REDUCED_MOTION ? 0 : Math.sin(t * 1.6) * 0.05)
     // Dock ring "breathes" like a charging indicator.
     if (dockRing.current) dockRing.current.emissiveIntensity = 0.7 + Math.sin(t * 1.2) * 0.5
 

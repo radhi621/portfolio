@@ -1,5 +1,6 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { profile } from '../../data/profile'
+import { REDUCED_MOTION } from '../../device'
 
 // The CRT screen on the upper floor: a green terminal that types out a short
 // boot message, waits, then starts over. Painted on a canvas (no font files),
@@ -49,7 +50,7 @@ export function createTerminal() {
   /** Repaint for time `t` (seconds) if anything visible changed. */
   function update(t: number) {
     const local = t % CYCLE
-    const shown = Math.min(TOTAL_CHARS, Math.floor(local * CHARS_PER_SECOND))
+    const shown = REDUCED_MOTION ? TOTAL_CHARS : Math.min(TOTAL_CHARS, Math.floor(local * CHARS_PER_SECOND))
     const cursorOn = Math.floor(t / CURSOR_BLINK) % 2 === 0
     const key = `${shown}:${cursorOn}`
     if (key === lastKey) return

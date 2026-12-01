@@ -4,6 +4,7 @@ import { CanvasTexture, ExtrudeGeometry, Path, Shape, SRGBColorSpace, type Group
 import { WINDOW } from './layout'
 import { BEIGE_DARK, CHIP, SOLDER } from './retro'
 import { SKY, useSkyPhase, type SkyPhase } from '../sky'
+import { REDUCED_MOTION } from '../device'
 
 // The case fan on the left wall, where the room gets its outside light. Behind
 // the turning blades the opening glows in the sky's colours for the visitor's
@@ -25,7 +26,7 @@ export function FanVent() {
 
   const blades = useRef<Group>(null)
   useFrame((_, delta) => {
-    if (blades.current) blades.current.rotation.z -= delta * SPEED
+    if (blades.current && !REDUCED_MOTION) blades.current.rotation.z -= delta * SPEED
   })
 
   return (

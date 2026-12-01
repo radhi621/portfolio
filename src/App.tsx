@@ -1,7 +1,6 @@
-import { Suspense } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Experience } from './scene/Experience'
+import { lazy, Suspense } from 'react'
 import { HUD } from './ui/HUD'
+import { BootScreen } from './ui/BootScreen'
 import { DialogueBox } from './ui/DialogueBox'
 import { SkillsPanel } from './ui/SkillsPanel'
 import { InfoCard } from './ui/InfoCard'
@@ -9,6 +8,11 @@ import { QuickView } from './ui/QuickView'
 import { SkyBackdrop } from './ui/SkyBackdrop'
 import { TourPanel } from './ui/TourPanel'
 import { useStore } from './store'
+import './device'
+
+// The 3D scene (three.js and friends) is its own download, so the boot screen
+// and the Quick View show straight away.
+const Scene = lazy(() => import('./scene/Scene'))
 
 /** Full-screen dark fade that hides the swap between outside and inside. */
 function Fade() {
@@ -28,17 +32,9 @@ export default function App() {
       {/* Painted behind the canvas, which is transparent (gl alpha) */}
       <SkyBackdrop />
 
-      <Canvas
-        shadows
-        dpr={[1, 2]}
-        gl={{ alpha: true }}
-        // Start far away so the first camera move is a fly-in.
-        camera={{ position: [16, 12, 18], fov: 40, near: 0.1, far: 100 }}
-      >
-        <Suspense fallback={null}>
-          <Experience />
-        </Suspense>
-      </Canvas>
+      <Suspense fallback={null}>
+        <Scene />
+      </Suspense>
 
       <HUD />
       <DialogueBox />
@@ -46,6 +42,7 @@ export default function App() {
       <SkillsPanel />
       <InfoCard />
       <Fade />
+      <BootScreen />
       <QuickView />
     </div>
   )

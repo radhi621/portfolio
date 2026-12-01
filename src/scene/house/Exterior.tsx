@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { CanvasTexture, Vector3 } from 'three'
 import { ScreenAnchor } from '../ScreenAnchor'
 import { useSkyPhase, type SkyPhase } from '../../sky'
+import { SHADOW_MAP_SIZE } from '../../device'
 import { doorHintRef } from '../../ui/anchors'
 import { FloppyDoor } from './FloppyDoor'
 import { GiantMouse } from './GiantMouse'
@@ -37,7 +38,7 @@ export function Exterior() {
         intensity={light.sun}
         color={light.sunColor}
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
         shadow-camera-left={-9}
         shadow-camera-right={9}
         shadow-camera-top={10}
