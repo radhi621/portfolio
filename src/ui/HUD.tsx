@@ -36,17 +36,6 @@ export function HUD() {
   return (
     <>
       <KeyboardNav />
-      <div
-        className={`pointer-events-none absolute top-0 left-0 p-4 transition-opacity duration-500 sm:p-6 ${
-          overview ? 'opacity-100' : 'opacity-0'
-        }`}
-      >
-        {/* A small terminal, so it stays readable on any sky or ground */}
-        <div className="term-panel px-3 py-2">
-          <div className="term-bright term-glow text-base font-bold sm:text-lg">&gt; {profile.name}</div>
-          <div className="text-xs sm:text-sm">{profile.role}</div>
-        </div>
-      </div>
 
       <div className="absolute top-4 right-4 flex gap-2 sm:top-6 sm:right-6">
         {/* The tour panel has its own Skip button */}
@@ -56,27 +45,27 @@ export function HUD() {
           </button>
         )}
 
-        {/* Icon-only below tablet width, so the buttons never collide with the name label */}
+        {/* Icon-only on phones, where the labels wouldn't fit */}
         {overview &&
           (place === 'outside' ? (
             // Same as clicking the floppy door (also reachable by keyboard).
             <button onClick={enterHouse} className={BUTTON} title="Go into the room" aria-label="Go inside">
-              🚪<span className="ml-1.5 hidden md:inline">Go inside</span>
+              🚪<span className="ml-1.5 hidden sm:inline">Go inside</span>
             </button>
           ) : (
             <>
               <button onClick={leaveHouse} className={BUTTON} title="Back to the house" aria-label="Go outside">
-                🏠<span className="ml-1.5 hidden md:inline">Outside</span>
+                🏠<span className="ml-1.5 hidden sm:inline">Outside</span>
               </button>
               <button onClick={startTour} className={BUTTON} title="Let Bolt show you around" aria-label="Guided tour">
-                🧭<span className="ml-1.5 hidden md:inline">Tour</span>
+                🧭<span className="ml-1.5 hidden sm:inline">Tour</span>
               </button>
             </>
           ))}
         {/* Shortcut to the plain 2D page (same as walking through the door) */}
         {overview && (
           <button onClick={openQuickView} className={BUTTON} title="Everything on one plain page" aria-label="Quick view">
-            ⚡<span className="ml-1.5 hidden md:inline">Quick view</span>
+            ⚡<span className="ml-1.5 hidden sm:inline">Quick view</span>
           </button>
         )}
         <SoundToggle />
@@ -113,7 +102,7 @@ function SoundToggle() {
       title={soundOn ? 'Turn sound off' : 'Turn sound on'}
     >
       {soundOn ? '🔊' : '🔇'}
-      <span className="ml-1.5 hidden md:inline">Sound {soundOn ? 'on' : 'off'}</span>
+      <span className="ml-1.5 hidden sm:inline">Sound {soundOn ? 'on' : 'off'}</span>
     </button>
   )
 }

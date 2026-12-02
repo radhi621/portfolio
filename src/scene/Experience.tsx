@@ -6,6 +6,7 @@ import { Ground } from './Ground'
 import { Exterior } from './house/Exterior'
 import { FanVent } from './FanVent'
 import { Laptop } from './Laptop'
+import { NamePlate } from './NamePlate'
 import { Lights } from './Lights'
 import { LightSwitch } from './LightSwitch'
 import { Pendant } from './Pendant'
@@ -41,6 +42,7 @@ function RoomInterior() {
       <Room />
       <FanVent />
       <WallClock />
+      <NamePlate />
       <Pendant />
       <ReadingCorner />
 
