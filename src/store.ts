@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { profile } from './data/profile'
 import { tourSteps } from './data/tour'
+import { playSound, unlockAudio } from './audio'
 
 /** Objects you can zoom into from the overview (besides the robot and laptop). */
 export type Spot = 'bookshelf' | 'projects' | 'achievements' | 'corner' | 'door'
@@ -21,6 +22,20 @@ const ENTER_SWITCH_MS = 1250
 /** Going back outside: fade out, swap, fade in. */
 const LEAVE_SWITCH_MS = 450
 
+/** How long the printer outside takes to print the CV before it downloads. */
+export const PRINT_SECONDS = 1.6
+
+const SOUND_KEY = 'portfolio-sound'
+
+/** The visitor's sound choice from an earlier visit (off unless they turned it on). */
+function savedSoundOn() {
+  try {
+    return window.localStorage.getItem(SOUND_KEY) === 'on'
+  } catch {
+    return false
+  }
+}
+
 /** Deep link: portfolio.com/#room skips the house and starts in the room. */
 const START_INSIDE = window.location.hash === '#room'
 
@@ -29,6 +44,8 @@ interface PortfolioState {
   sceneReady: boolean
   /** The printer outside is printing the CV. */
   printing: boolean
+  /** Retro sound effects (off by default; remembered in this browser). */
+  soundOn: boolean
   /** Whether the visitor is outside the house or inside the room. */
   place: Place
   /** True while the floppy door opens and the camera flies in. */
@@ -82,6 +99,8 @@ interface PortfolioState {
   /** Print the CV on the printer outside (it then downloads the PDF). */
   printCv: () => void
   finishPrint: () => void
+  /** Turn sound on or off. Call from a click: browsers only start audio after one. */
+  toggleSound: () => void
   hideCatFact: () => void
   setInfoCard: (card: InfoCard | null) => void
   startTour: () => void
@@ -93,6 +112,7 @@ interface PortfolioState {
 export const useStore = create<PortfolioState>((set, get) => ({
   sceneReady: false,
   printing: false,
+  soundOn: savedSoundOn(),
   place: START_INSIDE ? 'inside' : 'outside',
   entering: false,
   fading: false,
@@ -175,6 +195,19 @@ export const useStore = create<PortfolioState>((set, get) => ({
   setSceneReady: () => set({ sceneReady: true }),
   printCv: () => set({ printing: true, hovered: null }),
   finishPrint: () => set({ printing: false }),
+  toggleSound: () => {
+    const soundOn = !get().soundOn
+    if (soundOn) {
+      unlockAudio()
+      playSound('beep')
+    }
+    try {
+      window.localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off')
+    } catch {
+      // Storage blocked (private mode): the choice just isn't remembered.
+    }
+    set({ soundOn })
+  },
 
   startTour: () => {
     set({ hasMetRobot: true })

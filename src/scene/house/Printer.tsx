@@ -13,7 +13,7 @@ import {
 } from 'three'
 import { Clickable } from '../Clickable'
 import { profile } from '../../data/profile'
-import { useStore } from '../../store'
+import { PRINT_SECONDS, useStore } from '../../store'
 import { BEIGE, BEIGE_DARK, PRINTER } from './houseLayout'
 
 // A dot-matrix printer beside the house. Click it: fan-fold paper feeds out
@@ -26,7 +26,6 @@ const PAPER = { width: 1.5, length: 1.9, rest: 0.22 }
 /** The paper leans back as it comes out of the slot. */
 const PAPER_LEAN = 0.38
 const SLOT_Z = -0.25
-const PRINT_SECONDS = 1.6
 /** How long the printed page stays out after the download starts. */
 const HOLD_SECONDS = 3
 

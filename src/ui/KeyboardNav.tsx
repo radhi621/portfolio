@@ -33,6 +33,7 @@ export function KeyboardNav() {
           { label: 'Go inside (open the floppy door)', run: s.enterHouse },
           { label: 'Print my CV (PDF)', run: s.printCv },
           { label: 'Quick view (everything on one page)', run: s.openQuickView },
+          { label: s.soundOn ? 'Turn sound off' : 'Turn sound on', run: s.toggleSound },
         ]
       : [
           { label: 'Talk to Bolt', run: s.talkToRobot },
@@ -46,6 +47,7 @@ export function KeyboardNav() {
           { label: s.lightsOn ? 'Turn the lights off' : 'Turn the lights on', run: s.toggleLights },
           { label: 'Go back outside', run: s.leaveHouse },
           { label: 'Quick view (everything on one page)', run: s.openQuickView },
+          { label: s.soundOn ? 'Turn sound off' : 'Turn sound on', run: s.toggleSound },
         ]
 
   return (

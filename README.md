@@ -48,6 +48,9 @@ src/
 - Accessibility: press Tab for a "Jump to" menu of everything clickable in the
   scene. Visitors whose system asks for reduced motion get no decorative
   animation and short camera moves; preview that with `?motion=reduced`.
+- Retro sound effects (floppy drive, printer, Bolt's bleeps, key clicks) are
+  synthesised in `src/audio.ts`, off by default; the speaker button turns them
+  on and the choice is remembered in that browser.
 
 - The door (or the ⚡ Quick view button, or `/#quick` in the URL) opens a plain
   2D page with everything on it — share that link with recruiters.

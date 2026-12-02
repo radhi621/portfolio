@@ -48,37 +48,39 @@ export function HUD() {
         </div>
       </div>
 
-      {/* The tour panel has its own Skip button */}
-      {focus !== 'overview' && !touring && (
-        <button onClick={goOverview} className={`${BUTTON} absolute top-4 right-4 sm:top-6 sm:right-6`}>
-          ← Back <span className="term-dim ml-1 hidden sm:inline">[Esc]</span>
-        </button>
-      )}
+      <div className="absolute top-4 right-4 flex gap-2 sm:top-6 sm:right-6">
+        {/* The tour panel has its own Skip button */}
+        {focus !== 'overview' && !touring && (
+          <button onClick={goOverview} className={BUTTON}>
+            ← Back <span className="term-dim ml-1 hidden sm:inline">[Esc]</span>
+          </button>
+        )}
 
-      {overview && (
-        <div className="absolute top-4 right-4 flex gap-2 sm:top-6 sm:right-6">
-          {/* Icon-only on phones so the buttons don't collide with the name label */}
-          {place === 'outside' ? (
+        {/* Icon-only below tablet width, so the buttons never collide with the name label */}
+        {overview &&
+          (place === 'outside' ? (
             // Same as clicking the floppy door (also reachable by keyboard).
             <button onClick={enterHouse} className={BUTTON} title="Go into the room" aria-label="Go inside">
-              🚪<span className="ml-1.5 hidden sm:inline">Go inside</span>
+              🚪<span className="ml-1.5 hidden md:inline">Go inside</span>
             </button>
           ) : (
             <>
               <button onClick={leaveHouse} className={BUTTON} title="Back to the house" aria-label="Go outside">
-                🏠<span className="ml-1.5 hidden sm:inline">Outside</span>
+                🏠<span className="ml-1.5 hidden md:inline">Outside</span>
               </button>
               <button onClick={startTour} className={BUTTON} title="Let Bolt show you around" aria-label="Guided tour">
-                🧭<span className="ml-1.5 hidden sm:inline">Tour</span>
+                🧭<span className="ml-1.5 hidden md:inline">Tour</span>
               </button>
             </>
-          )}
-          {/* Shortcut to the plain 2D page (same as walking through the door) */}
+          ))}
+        {/* Shortcut to the plain 2D page (same as walking through the door) */}
+        {overview && (
           <button onClick={openQuickView} className={BUTTON} title="Everything on one plain page" aria-label="Quick view">
-            ⚡<span className="ml-1.5 hidden sm:inline">Quick view</span>
+            ⚡<span className="ml-1.5 hidden md:inline">Quick view</span>
           </button>
-        </div>
-      )}
+        )}
+        <SoundToggle />
+      </div>
 
       <HoverTooltip />
       <DoorHint />
@@ -95,6 +97,24 @@ function RobotHint() {
     <div ref={robotHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
       {show && <TerminalHint title="BOLT.EXE" text="click me to say hi" />}
     </div>
+  )
+}
+
+/** Speaker button for the retro sound effects (off until the visitor turns them on). */
+function SoundToggle() {
+  const soundOn = useStore((s) => s.soundOn)
+  const toggleSound = useStore((s) => s.toggleSound)
+  return (
+    <button
+      onClick={toggleSound}
+      className={BUTTON}
+      aria-pressed={soundOn}
+      aria-label="Sound effects"
+      title={soundOn ? 'Turn sound off' : 'Turn sound on'}
+    >
+      {soundOn ? '🔊' : '🔇'}
+      <span className="ml-1.5 hidden md:inline">Sound {soundOn ? 'on' : 'off'}</span>
+    </button>
   )
 }
 

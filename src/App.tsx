@@ -6,6 +6,7 @@ import { SkillsPanel } from './ui/SkillsPanel'
 import { InfoCard } from './ui/InfoCard'
 import { QuickView } from './ui/QuickView'
 import { SkyBackdrop } from './ui/SkyBackdrop'
+import { SoundEffects } from './ui/SoundEffects'
 import { TourPanel } from './ui/TourPanel'
 import { useStore } from './store'
 import './device'
@@ -36,6 +37,7 @@ export default function App() {
         <Scene />
       </Suspense>
 
+      <SoundEffects />
       <HUD />
       <DialogueBox />
       <TourPanel />
