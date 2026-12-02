@@ -23,7 +23,7 @@ npm run build    # production build in dist/
 | CV PDF (download button) | put it at `public/cv.pdf` |
 | Robot conversation | `src/data/dialogue.ts` |
 | Guided tour stops and narration | `src/data/tour.ts` |
-| Sky colours per time of day (preview with `?sky=dawn\|day\|dusk\|night`) | `src/sky.ts` |
+| Synthwave sky, sun, ground grid and fan-light colours | `src/sky.ts` |
 
 ## Structure
 

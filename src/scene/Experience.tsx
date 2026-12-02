@@ -12,6 +12,7 @@ import { Pendant } from './Pendant'
 import { ReadingCorner } from './ReadingCorner'
 import { Robot } from './Robot'
 import { Room } from './Room'
+import { SkyDome } from './SkyDome'
 import { AchievementsFrame, ProjectsBoard } from './WallBoards'
 import { WallClock } from './WallClock'
 import { useStore } from '../store'
@@ -20,8 +21,8 @@ export function Experience() {
   const place = useStore((s) => s.place)
   return (
     <>
-      {/* No scene background: the canvas is transparent and the CSS sky
-          (ui/SkyBackdrop) shows through. */}
+      {/* The sky is a 3D dome around the camera, so its horizon lines up with the ground. */}
+      <SkyDome />
       <Ground />
       {place === 'outside' ? <Exterior /> : <RoomInterior />}
       <CameraRig />

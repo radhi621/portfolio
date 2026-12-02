@@ -3,12 +3,12 @@ import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, ExtrudeGeometry, Path, Shape, SRGBColorSpace, type Group } from 'three'
 import { WINDOW } from './layout'
 import { BEIGE_DARK, CHIP, SOLDER } from './retro'
-import { SKY, useSkyPhase, type SkyPhase } from '../sky'
+import { SKY } from '../sky'
 import { REDUCED_MOTION } from '../device'
 
 // The case fan on the left wall, where the room gets its outside light. Behind
-// the turning blades the opening glows in the sky's colours for the visitor's
-// local time. (The light it casts into the room lives in Lights.tsx.)
+// the turning blades the opening glows in the synthwave sky's colours. (The
+// light it casts into the room lives in Lights.tsx.)
 
 const SIZE = 1.9
 const HOLE = 0.82
@@ -18,8 +18,7 @@ const SPEED = 2.4
 
 export function FanVent() {
   const { center } = WINDOW
-  const phase = useSkyPhase()
-  const glow = useMemo(() => makeGlowTexture(phase), [phase])
+  const glow = useMemo(() => makeGlowTexture(), [])
   useEffect(() => () => glow.dispose(), [glow])
   const frame = useMemo(() => makeFrameGeometry(), [])
   useEffect(() => () => frame.dispose(), [frame])
@@ -103,25 +102,24 @@ function makeFrameGeometry() {
   return new ExtrudeGeometry(shape, { depth: DEPTH, bevelEnabled: false, curveSegments: 40 })
 }
 
-/** Soft sky colours with a brighter patch, for the light behind the blades. */
-function makeGlowTexture(phase: SkyPhase) {
-  const palette = SKY[phase]
-  const night = phase === 'night'
+/** The sky's colours with a brighter patch, for the light behind the blades. */
+function makeGlowTexture() {
+  const d = SKY.dome
   const size = 256
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')!
 
   const sky = ctx.createLinearGradient(0, 0, 0, size)
-  sky.addColorStop(0, palette.top)
-  sky.addColorStop(0.6, palette.middle)
-  sky.addColorStop(1, palette.bottom)
+  sky.addColorStop(0, d.high)
+  sky.addColorStop(0.55, d.low)
+  sky.addColorStop(1, d.horizon)
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, size, size)
 
   const c = size / 2
   const glow = ctx.createRadialGradient(c, c, 0, c, c, c)
-  glow.addColorStop(0, night ? 'rgba(200,210,255,0.3)' : 'rgba(255,252,240,0.75)')
+  glow.addColorStop(0, 'rgba(255,200,225,0.55)')
   glow.addColorStop(1, 'rgba(255,255,255,0)')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, size, size)

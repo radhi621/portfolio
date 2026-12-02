@@ -1,24 +1,31 @@
 import { useEffect, useMemo } from 'react'
-import { CanvasTexture } from 'three'
-import { SKY, useSkyPhase } from '../sky'
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three'
+import { SKY } from '../sky'
 
-// Ground the room sits on, so the world has a floor instead of sky all the
-// way down. It's outdoors, so its colour follows the time of day (SKY[phase]
-// .ground), like the CSS sky, and the room's lights (which follow the wall
-// switch) don't affect it. It fades out towards the horizon so it blends into
-// the sky behind the canvas.
+// Ground the house and room stand on: dark purple with a glowing neon grid,
+// running out to the synthwave horizon. It's unlit (the room's lights don't
+// affect it) and fades out towards the horizon so it blends into the sky.
 
 /** Radius of the ground disc. Kept well inside the camera's far plane (100). */
 const RADIUS = 70
 /** Just below the room's floor slab (which spans y = -0.2 to 0), so they never z-fight. */
 const GROUND_Y = -0.21
 
+/** Size of one grid square, in metres. */
+const GRID_CELL = 4
+
 const noRaycast = () => null
 
 export function Ground() {
-  const phase = useSkyPhase()
   const fade = useMemo(() => makeFadeTexture(), [])
-  useEffect(() => () => fade.dispose(), [fade])
+  const grid = useMemo(() => makeGridTexture(), [])
+  useEffect(
+    () => () => {
+      fade.dispose()
+      grid.dispose()
+    },
+    [fade, grid],
+  )
 
   return (
     <mesh
@@ -28,9 +35,28 @@ export function Ground() {
       raycast={noRaycast}
     >
       <circleGeometry args={[RADIUS, 96]} />
-      <meshBasicMaterial color={SKY[phase].ground} alphaMap={fade} transparent depthWrite={false} toneMapped={false} />
+      <meshBasicMaterial map={grid} alphaMap={fade} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   )
+}
+
+/** One grid square: dark fill with a bright line along two edges; it tiles into the grid. */
+function makeGridTexture() {
+  const size = 128
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  ctx.fillStyle = SKY.ground
+  ctx.fillRect(0, 0, size, size)
+  ctx.fillStyle = SKY.grid
+  ctx.fillRect(0, 0, size, 4)
+  ctx.fillRect(0, 0, 4, size)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.wrapS = texture.wrapT = RepeatWrapping
+  texture.repeat.set((RADIUS * 2) / GRID_CELL, (RADIUS * 2) / GRID_CELL)
+  texture.anisotropy = 8
+  return texture
 }
 
 /**
