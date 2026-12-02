@@ -3,11 +3,11 @@ import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, ExtrudeGeometry, Path, Shape, SRGBColorSpace, type Group } from 'three'
 import { WINDOW } from './layout'
 import { BEIGE_DARK, CHIP, SOLDER } from './retro'
-import { SKY } from '../sky'
+import { COLORS } from './bedroom/bedroomLayout'
 import { REDUCED_MOTION } from '../device'
 
 // The case fan on the left wall, where the room gets its outside light. Behind
-// the turning blades the opening glows in the synthwave sky's colours. (The
+// the turning blades the opening glows with the daylight outside. (The
 // light it casts into the room lives in Lights.tsx.)
 
 const SIZE = 1.9
@@ -104,16 +104,15 @@ function makeFrameGeometry() {
 
 /** The sky's colours with a brighter patch, for the light behind the blades. */
 function makeGlowTexture() {
-  const d = SKY.dome
+  const colors = COLORS.sky
   const size = 256
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')!
 
   const sky = ctx.createLinearGradient(0, 0, 0, size)
-  sky.addColorStop(0, d.high)
-  sky.addColorStop(0.55, d.low)
-  sky.addColorStop(1, d.horizon)
+  sky.addColorStop(0, colors.top)
+  sky.addColorStop(1, colors.bottom)
   ctx.fillStyle = sky
   ctx.fillRect(0, 0, size, size)
 

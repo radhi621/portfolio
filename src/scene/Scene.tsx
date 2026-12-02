@@ -14,7 +14,8 @@ export default function Scene() {
       dpr={SMALL_SCREEN ? [1, 1.5] : [1, 2]}
       gl={{ alpha: true }}
       // Start far away so the first camera move is a fly-in.
-      camera={{ position: [16, 12, 18], fov: 40, near: 0.1, far: 100 }}
+      // near 0.5 (not 0.1) keeps depth precise out to the street, so distant surfaces don't flicker.
+      camera={{ position: [16, 12, 18], fov: 40, near: 0.5, far: 1500 }}
       role="img"
       aria-label="A 3D scene: a house shaped like an old computer, and the room inside it. Use the Jump to menu (press Tab) to visit each part."
     >

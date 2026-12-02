@@ -23,7 +23,7 @@ npm run build    # production build in dist/
 | CV PDF (download button) | put it at `public/cv.pdf` |
 | Robot conversation | `src/data/dialogue.ts` |
 | Guided tour stops and narration | `src/data/tour.ts` |
-| Synthwave sky, sun, ground grid and fan-light colours | `src/sky.ts` |
+| The bedroom around the PC: sizes, positions and colours | `src/scene/bedroom/bedroomLayout.ts` |
 
 ## Structure
 

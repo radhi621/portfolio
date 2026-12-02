@@ -9,14 +9,14 @@ import {
   type PointLight,
 } from 'three'
 import { FLOOR_LAMP_BULB, getLaptopScreen, LAMP_BULB, PENDANT_BULB, WINDOW } from './layout'
-import { SKY } from '../sky'
+import { COLORS } from './bedroom/bedroomLayout'
 import { useStore } from '../store'
 import { SHADOW_MAP_SIZE } from '../device'
 
 // All scene lighting. The wall switch controls the pendant (the "room light")
 // and the general brightness; with it off, the desk lamp and floor lamp take
 // over and the screens glow. Every light eases toward its target, so switching
-// fades smoothly. The fan's pink sky light doesn't change.
+// fades smoothly. The daylight through the fan doesn't change.
 
 const DAY = { hemi: 0.75, sun: 1.6, desk: 1.5, screen: 0, pendant: 1.6, floor: 0.5 }
 const NIGHT = { hemi: 0.08, sun: 0, desk: 4, screen: 1.2, pendant: 0, floor: 3 }
@@ -46,8 +46,8 @@ export function Lights() {
     return center.clone().addScaledVector(normal, 0.35)
   }, [])
 
-  // Pink synthwave light through the fan opening.
-  const windowLight = SKY.fanLight
+  // Daylight through the fan opening.
+  const windowLight = COLORS.fanLight
 
   useFrame((_, delta) => {
     const t = lightsOn ? DAY : NIGHT

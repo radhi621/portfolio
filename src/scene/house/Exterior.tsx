@@ -11,11 +11,11 @@ import { Printer } from './Printer'
 import { RetroHouse } from './RetroHouse'
 
 // The first thing visitors see: the retro-computer house, standing on the
-// ground under the synthwave sky: a soft pink key light from the front and a
-// magenta rim light from the sun behind. Clicking the floppy-disk door goes
-// inside.
+// desk in a sunny bedroom (scene/bedroom): soft daylight filling the room, a
+// key light from the front, and sunshine from the window behind. Clicking the
+// floppy-disk door goes inside.
 
-/** Lowers the house onto the ground plane (which sits just below y = -0.2). */
+/** Lowers the house onto the desk top (which sits just below y = -0.2). */
 const BASE_Y = -0.2
 
 
@@ -24,25 +24,26 @@ const DOOR_HINT = new Vector3(DOORWAY.x, BASE_Y + DOORWAY.bottom + DOORWAY.heigh
 export function Exterior() {
   return (
     <group>
-      <hemisphereLight args={['#ffc8ec', '#2a1a4a', 0.75]} />
+      <hemisphereLight args={['#fff8ec', '#9a7a5a', 0.85]} />
       <directionalLight
         position={[8, 12, 9]}
-        intensity={1.5}
-        color="#ffd6ea"
+        intensity={1.2}
+        color="#fff4e4"
         castShadow
         shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
-        shadow-camera-left={-9}
-        shadow-camera-right={9}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-6}
+        shadow-camera-left={-18}
+        shadow-camera-right={18}
+        shadow-camera-top={16}
+        shadow-camera-bottom={-14}
+        shadow-camera-far={60}
         shadow-bias={-0.0004}
       />
-      {/* Magenta rim light from the sun's side, behind the house */}
-      <directionalLight position={[-7, 5, -11]} intensity={1.1} color="#ff3d9a" />
+      {/* Sunshine from the window behind the desk */}
+      <directionalLight position={[-6, 20, -14]} intensity={0.6} color="#ffe8c0" />
       {/* Green spill from the CRT screen */}
       <pointLight
         position={[SCREEN_CENTER.x, BASE_Y + SCREEN_CENTER.y, SCREEN_CENTER.z + 1.5]}
-        intensity={1.6}
+        intensity={0.8}
         distance={7}
         decay={1.5}
         color="#5dff8f"

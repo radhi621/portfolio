@@ -16,6 +16,7 @@ import {
   type Surface,
 } from './layout'
 import { ENTRY_SHOT, EXTERIOR_OVERVIEW } from './house/houseLayout'
+import { WALL_MARGIN as BEDROOM_MARGIN, WALLS as BEDROOM_WALLS } from './bedroom/bedroomLayout'
 import { useStore, type Focus, type Place } from '../store'
 import { REDUCED_MOTION } from '../device'
 
@@ -80,8 +81,9 @@ const NO_LIMITS = {
 const UP = new Vector3(0, 1, 0)
 
 // Hard bounds for the camera, checked every frame as a backstop to the orbit
-// limits: never below the ground and, inside, never behind the back wall
-// (z = -5) or the left wall (x = -5). Every shot in getShot() is inside these.
+// limits: never below the ground and never behind the walls: inside, the
+// room's back wall (z = -5) and left wall (x = -5); outside, the bedroom's.
+// Every shot in getShot() is inside these.
 const MIN_CAMERA_Y = 0.2
 const WALL_MARGIN = 0.3
 const MIN_CAMERA_X = -ROOM_SIZE / 2 + WALL_MARGIN
@@ -235,11 +237,12 @@ export function CameraRig() {
     const c = controls.current
     if (!c) return
     const end = c.getPosition(cameraEnd, true)
-    // The walls only exist inside; outside, just keep above the ground.
     const inside = useStore.getState().place === 'inside'
-    const x = inside ? Math.max(end.x, MIN_CAMERA_X) : end.x
+    const minX = inside ? MIN_CAMERA_X : BEDROOM_WALLS.left + BEDROOM_MARGIN
+    const minZ = inside ? MIN_CAMERA_Z : BEDROOM_WALLS.back + BEDROOM_MARGIN
+    const x = Math.max(end.x, minX)
     const y = Math.max(end.y, MIN_CAMERA_Y)
-    const z = inside ? Math.max(end.z, MIN_CAMERA_Z) : end.z
+    const z = Math.max(end.z, minZ)
     if (x !== end.x || y !== end.y || z !== end.z) c.setPosition(x, y, z, true)
   })
 

@@ -2,7 +2,6 @@ import { Atmosphere } from './Atmosphere'
 import { Bookshelf } from './Bookshelf'
 import { CameraRig } from './CameraRig'
 import { Door } from './Door'
-import { Ground } from './Ground'
 import { Exterior } from './house/Exterior'
 import { FanVent } from './FanVent'
 import { Laptop } from './Laptop'
@@ -13,18 +12,17 @@ import { Pendant } from './Pendant'
 import { ReadingCorner } from './ReadingCorner'
 import { Robot } from './Robot'
 import { Room } from './Room'
-import { SkyDome } from './SkyDome'
 import { AchievementsFrame, ProjectsBoard } from './WallBoards'
 import { WallClock } from './WallClock'
+import { Bedroom } from './bedroom/Bedroom'
 import { useStore } from '../store'
 
 export function Experience() {
   const place = useStore((s) => s.place)
   return (
     <>
-      {/* The sky is a 3D dome around the camera, so its horizon lines up with the ground. */}
-      <SkyDome />
-      <Ground />
+      {/* The real bedroom the PC stands in (outside), or a dark backdrop (inside) */}
+      <Bedroom />
       {place === 'outside' ? <Exterior /> : <RoomInterior />}
       <CameraRig />
     </>
