@@ -19,6 +19,21 @@ export const profile = {
     email: 'you@example.com',
   },
 
+  // Shown on the status dashboard (the system screen inside the PC).
+  // Three short lines about what you're up to right now; keep them fresh.
+  now: {
+    building: 'This 3D portfolio — a real-scale PC you can step inside.',
+    learning: 'Shaders and WebGPU.',
+    reading: 'Refactoring UI, by Adam Wathan & Steve Schoger.',
+  },
+  // Your work status and where you are, so visitors know when you'll reply.
+  // timeZone is an IANA name, e.g. 'Europe/Paris' or 'America/New_York'.
+  availability: {
+    open: true,
+    note: 'Open to frontend & creative-dev roles.',
+    timeZone: 'Europe/Paris',
+  },
+
   // Put your PDF at public/cv.pdf and this download link will work.
   cvPdf: '/cv.pdf',
 

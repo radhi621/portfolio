@@ -30,7 +30,7 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
 
   const choose = (option: DialogueOption) => {
     if (option.next) return setNode(option.next)
-    if (option.action?.type === 'laptop') return openLaptop(option.action.page)
+    if (option.action?.type === 'laptop') return openLaptop()
     if (option.action?.type === 'focus') return focusOn(option.action.spot)
     if (option.action?.type === 'card') return setInfoCard(option.action.card)
     if (option.action?.type === 'quickview') return openQuickView()

@@ -1,12 +1,12 @@
 import { profile } from './profile'
-import type { InfoCard, LaptopPage, Spot } from '../store'
+import type { InfoCard, Spot } from '../store'
 
 // The robot's conversation is a small tree of nodes. Each node has a line of
 // text and a list of options. An option either jumps to another node (`next`)
-// or triggers an action (open a laptop page, fly to an object, end the chat).
+// or triggers an action (open the status screen, fly to an object, end the chat).
 
 export type DialogueAction =
-  | { type: 'laptop'; page: LaptopPage }
+  | { type: 'laptop' }
   | { type: 'focus'; spot: Spot }
   | { type: 'card'; card: InfoCard }
   | { type: 'quickview' }
@@ -31,9 +31,9 @@ const mainMenu: DialogueOption[] = [
   { label: `Who is ${firstName}?`, next: 'about' },
   { label: 'Skills', action: { type: 'focus', spot: 'memory' } },
   { label: 'Projects', action: { type: 'focus', spot: 'projects' } },
-  { label: 'Show me the CV', action: { type: 'laptop', page: 'cv' } },
-  { label: 'Visit GitHub', action: { type: 'laptop', page: 'github' } },
-  { label: 'Links & contact', action: { type: 'laptop', page: 'links' } },
+  { label: `What's ${firstName} up to?`, action: { type: 'laptop' } },
+  { label: 'Read the CV', action: { type: 'quickview' } },
+  { label: 'Get in touch', action: { type: 'laptop' } },
   { label: 'In a hurry? Quick view', action: { type: 'quickview' } },
   { label: 'Who are you?', next: 'robot' },
   { label: 'Bye!', action: { type: 'close' } },
@@ -51,7 +51,7 @@ export const dialogue: Record<string, DialogueNode> = {
   about: {
     text: `${profile.name} is a ${profile.role} based in ${profile.location}. ${profile.summary}`,
     options: [
-      { label: 'Read the full CV', action: { type: 'laptop', page: 'cv' } },
+      { label: 'Read the full CV', action: { type: 'quickview' } },
       { label: 'Main skills?', next: 'skills' },
       { label: 'Any achievements?', action: { type: 'focus', spot: 'achievements' } },
       { label: 'Hobbies?', action: { type: 'card', card: 'hobbies' } },

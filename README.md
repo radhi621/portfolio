@@ -3,7 +3,8 @@
 An interactive 3D portfolio built with React Three Fiber: a modern PC at real
 size on a desk. Boot from the USB stick and you shrink down inside the case,
 where every part is a section: RAM = skills, the GPU's display = projects, a
-system screen = CV, GitHub and links, a sensor panel = achievements. Bolt, a
+system screen = a live status dashboard (GitHub activity, what you're up to,
+availability, a message box), a sensor panel = achievements. Bolt, a
 little robot (predefined dialogue, no AI tokens), lives on the cooler's pump
 screen and shows you around.
 
@@ -20,6 +21,7 @@ npm run build    # production build in dist/
 | What | Where |
 |---|---|
 | Name, role, summary, experience, links, GitHub username | `src/data/profile.ts` |
+| What you're up to now, and your availability / time zone (status dashboard) | `src/data/profile.ts` (`now`, `availability`) |
 | Skills (one RAM stick per category, one chip per skill), projects (GPU display), achievements (sensor panel) | `src/data/profile.ts` |
 | Cat fun facts (`funFacts`) and the guitar-pick hobbies card (`hobbies`) | `src/data/profile.ts` |
 | CV PDF (download button) | put it at `public/cv.pdf` |
@@ -38,7 +40,7 @@ src/
   scene/pc/    the inside of the case (board, cooler, RAM, GPU, screens, shroud, fans, RGB); drawn
                small behind the tower's glass outside and scaled up as the place you explore
   scene/       Robot, CameraRig, Lights, Dust, Clickable, world-space layout constants
-  laptop/      the fake browser shown on the system screen + its pages
+  laptop/      the status dashboard on the system screen (widgets + live GitHub data)
   boards/      HTML shown on the GPU display (projects) and sensor panel (achievements)
   ui/          2D overlay: dialogue box, skills panel, HUD (back button, tooltip, hint)
   store.ts     global state (camera focus, laptop page, dialogue node)

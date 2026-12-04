@@ -1,5 +1,5 @@
 import { profile } from './profile'
-import type { Focus, LaptopPage } from '../store'
+import type { Focus } from '../store'
 
 // The guided tour: the camera visits each stop while Bolt narrates.
 // Reorder, remove or reword stops freely — the panel and progress dots adapt.
@@ -7,8 +7,6 @@ import type { Focus, LaptopPage } from '../store'
 export interface TourStep {
   /** Where the camera goes for this stop. */
   focus: Focus
-  /** For the computer stop: which tab to show. */
-  laptopPage?: LaptopPage
   title: string
   text: string
 }
@@ -33,9 +31,8 @@ export const tourSteps: TourStep[] = [
   },
   {
     focus: 'laptop',
-    laptopPage: 'cv',
-    title: 'CV & links',
-    text: `This little system screen holds the full CV with a PDF download. The other tabs show a live GitHub profile and ways to get in touch.`,
+    title: 'Status',
+    text: `${first}'s status screen: live GitHub activity, what ${first}'s working on right now, availability, and a box to send a message. The CV downloads from here too.`,
   },
   {
     focus: 'achievements',

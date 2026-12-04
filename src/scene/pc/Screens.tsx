@@ -5,12 +5,12 @@ import { Clickable } from '../Clickable'
 import { SurfaceHtml } from '../SurfaceHtml'
 import { ACHIEVEMENTS_PX, SYSTEM_PX } from '../layout'
 import { AchievementsContent } from '../../boards/AchievementsContent'
-import { LaptopScreen } from '../../laptop/LaptopScreen'
+import { Dashboard } from '../../laptop/Dashboard'
 import { useStore, type Focus } from '../../store'
 
 // Two small displays screwed to the back plate, right of the motherboard,
-// like the ones modern builds use for system info: a 7" "system screen" with
-// the CV, GitHub and links tabs, and a sensor panel listing achievements.
+// like the ones modern builds use for system info: a 7" "system screen" with a
+// live status dashboard, and a sensor panel listing achievements.
 
 const HOUSING = { bezel: 0.45, depth: 1.1 }
 
@@ -20,7 +20,7 @@ export function SystemScreen({ live }: { live: boolean }) {
     <CaseDisplay
       live={live}
       focus="laptop"
-      label="CV, GitHub & links"
+      label="Status — GitHub, now & contact"
       onSelect={() => openLaptop()}
       screen={SYSTEM_SCREEN}
       idle="#061019"
@@ -31,7 +31,7 @@ export function SystemScreen({ live }: { live: boolean }) {
           interactive={interactive}
           position={[SYSTEM_SCREEN.x, SYSTEM_SCREEN.y, SCREEN_Z + HOUSING.depth + 0.02]}
         >
-          <LaptopScreen />
+          <Dashboard />
         </SurfaceHtml>
       )}
     />

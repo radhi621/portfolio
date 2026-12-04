@@ -63,7 +63,7 @@ const SECTION_LABELS: Partial<Record<Focus, string>> = {
   robot: 'Chatted with Bolt        (pump LCD)',
   memory: 'Skills                  (RAM)',
   projects: 'Projects                (GPU display)',
-  laptop: 'CV, GitHub & links      (system screen)',
+  laptop: 'Status & contact        (system screen)',
   achievements: 'Achievements            (sensor panel)',
   cat: 'Hobbies & the cat       (graphics card)',
   exit: 'Found the way out       (exhaust fan)',

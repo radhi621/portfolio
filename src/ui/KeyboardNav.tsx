@@ -41,7 +41,7 @@ export function KeyboardNav() {
           { label: 'Guided tour', run: s.startTour },
           { label: 'Skills (RAM)', run: () => s.focusOn('memory') },
           { label: 'Projects (GPU display)', run: () => s.focusOn('projects') },
-          { label: 'CV, GitHub and links (system screen)', run: () => s.openLaptop() },
+          { label: 'Status: GitHub, now and contact (system screen)', run: () => s.openLaptop() },
           { label: 'Achievements (sensor panel)', run: () => s.focusOn('achievements') },
           { label: 'Hobbies', run: () => s.setInfoCard('hobbies') },
           { label: 'Pet the cat', run: s.petCat },

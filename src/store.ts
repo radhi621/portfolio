@@ -7,7 +7,6 @@ import { playSound, unlockAudio } from './audio'
 export type Spot = 'memory' | 'projects' | 'achievements' | 'cat' | 'exit'
 /** 'laptop' is the small system screen inside the case; 'monitor' is the desk monitor outside. */
 export type Focus = 'overview' | 'robot' | 'laptop' | 'monitor' | Spot
-export type LaptopPage = 'home' | 'cv' | 'github' | 'links'
 /** Small pop-up cards that open without moving the camera. */
 export type InfoCard = 'hobbies'
 /** Outside = the desk with the PC on it; inside = inside the PC case. */
@@ -61,8 +60,6 @@ interface PortfolioState {
   fading: boolean
   /** Where the camera is looking. */
   focus: Focus
-  /** Which "app" is open on the system screen inside the case. */
-  laptopPage: LaptopPage
   /** Current robot dialogue node id, or null when the chat is closed. */
   dialogueNode: string | null
   /** Label of the object under the cursor (for the tooltip). */
@@ -93,9 +90,9 @@ interface PortfolioState {
   leaveHouse: () => void
   goOverview: () => void
   talkToRobot: () => void
-  openLaptop: (page?: LaptopPage) => void
+  /** Fly to the status dashboard on the system screen inside the case. */
+  openLaptop: () => void
   focusOn: (spot: Spot) => void
-  setLaptopPage: (page: LaptopPage) => void
   setDialogueNode: (id: string | null) => void
   setHovered: (label: string | null) => void
   selectSkill: (name: string | null) => void
@@ -129,7 +126,6 @@ export const useStore = create<PortfolioState>((set, get) => ({
   entering: false,
   fading: false,
   focus: 'overview',
-  laptopPage: 'home',
   dialogueNode: null,
   hovered: null,
   hasMetRobot: false,
@@ -177,11 +173,11 @@ export const useStore = create<PortfolioState>((set, get) => ({
       selectedSkill: null,
       tourStep: null,
     })),
-  openLaptop: (page) =>
+  openLaptop: () =>
     set((s) => ({
       focus: 'laptop',
       visited: visit(s.visited, 'laptop'),
-      laptopPage: page ?? s.laptopPage,
+      selectedSkill: null,
       dialogueNode: null,
       hovered: null,
       tourStep: null,
@@ -196,7 +192,6 @@ export const useStore = create<PortfolioState>((set, get) => ({
       tourStep: null,
     })),
   focusMonitor: () => set((s) => ({ focus: s.focus === 'monitor' ? 'overview' : 'monitor', hovered: null })),
-  setLaptopPage: (laptopPage) => set({ laptopPage }),
   setDialogueNode: (dialogueNode) => set({ dialogueNode }),
   setHovered: (hovered) => set({ hovered }),
   selectSkill: (selectedSkill) => set({ selectedSkill }),
@@ -245,7 +240,6 @@ export const useStore = create<PortfolioState>((set, get) => ({
       tourStep: index,
       focus: step.focus,
       visited: visit(s.visited, step.focus),
-      laptopPage: step.laptopPage ?? s.laptopPage,
       dialogueNode: null,
       hovered: null,
       selectedSkill: null,

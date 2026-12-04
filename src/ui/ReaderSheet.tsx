@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { profile } from '../data/profile'
 import { useStore, type Focus } from '../store'
 import { Icon } from './Icon'
+import { DashboardColumn } from '../laptop/Dashboard'
 
 // On portrait screens (phones), the screens inside the PC are far too small to
 // read: their HTML is laid out 1000–1500 px wide. So when the camera goes to
@@ -11,7 +12,7 @@ import { Icon } from './Icon'
 
 const SHEETS: Partial<Record<Focus, { kicker: string; title: string; body: () => ReactNode }>> = {
   projects: { kicker: 'On the GPU display', title: 'Projects', body: Projects },
-  laptop: { kicker: 'On the system screen', title: 'CV & links', body: CvAndLinks },
+  laptop: { kicker: 'On the system screen', title: 'Status', body: DashboardColumn },
   achievements: { kicker: 'On the sensor panel', title: 'Achievements', body: Achievements },
 }
 
@@ -84,59 +85,6 @@ function Projects() {
         </li>
       ))}
     </ul>
-  )
-}
-
-function CvAndLinks() {
-  return (
-    <div className="space-y-5">
-      <div>
-        <div className="ui-strong text-base font-semibold">{profile.name}</div>
-        <div className="ui-muted text-sm">
-          {profile.role} · {profile.location}
-        </div>
-        <p className="mt-2 text-sm leading-relaxed text-gray-300">{profile.summary}</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <LinkButton href={profile.cvPdf} primary download>
-          Download CV
-        </LinkButton>
-        <LinkButton href={profile.links.github}>GitHub</LinkButton>
-        <LinkButton href={profile.links.linkedin}>LinkedIn</LinkButton>
-        <LinkButton href={`mailto:${profile.links.email}`}>Email</LinkButton>
-      </div>
-      <div>
-        <div className="ui-kicker mb-2">Experience</div>
-        <ul className="space-y-3">
-          {profile.experience.map((job) => (
-            <li key={job.title + job.company}>
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="ui-strong text-sm font-semibold">
-                  {job.title} <span className="ui-muted font-normal">· {job.company}</span>
-                </span>
-                <span className="ui-muted shrink-0 text-xs">{job.period}</span>
-              </div>
-              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-gray-300">
-                {job.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <div className="ui-kicker mb-2">Education</div>
-        {profile.education.map((e) => (
-          <div key={e.degree} className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="ui-strong">
-              {e.degree} <span className="ui-muted">· {e.school}</span>
-            </span>
-            <span className="ui-muted shrink-0 text-xs">{e.period}</span>
-          </div>
-        ))}
-      </div>
-    </div>
   )
 }
 
