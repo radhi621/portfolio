@@ -21,6 +21,8 @@ export const FLOOR_Y = DESK.y - 0.75 * M
 export const WALLS = { back: DESK.back - 0.02, left: DESK.left - 0.75 * M, height: 2.6 * M, extent: 4.5 * M }
 /** The right wall closes the room at the far end of the back wall. */
 export const RIGHT_WALL_X = WALLS.left + WALLS.extent
+/** Height of the ceiling. */
+export const CEILING_Y = FLOOR_Y + WALLS.height
 
 /** Window above the desk, left of the PC: 1 m wide, 1.1 m tall, its sill 20 cm above the desk. */
 export const WINDOW = { x: -6, width: 1.0 * M, height: 1.1 * M, bottom: DESK.y + 0.2 * M }
@@ -75,6 +77,7 @@ export const COLORS = {
   wallpaper: '#eadfbf',
   wallpaperStripe: '#e0d2ab',
   skirting: '#f4efe4',
+  ceiling: '#f3efe6',
   floor: { base: '#b98b62', dark: '#8f6644' },
   desk: '#9a6b43',
   deskDark: '#7a5233',

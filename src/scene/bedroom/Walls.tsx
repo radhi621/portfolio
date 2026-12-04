@@ -1,10 +1,11 @@
 import { useEffect, useMemo } from 'react'
 import { Path, PlaneGeometry, Shape, ShapeGeometry } from 'three'
-import { COLORS, CURTAIN_OFFSET, FLOOR_Y, M, OUTSIDE, POSTERS, RIGHT_WALL_X, WALLS, WINDOW } from './bedroomLayout'
+import { CEILING_Y, COLORS, CURTAIN_OFFSET, FLOOR_Y, M, OUTSIDE, POSTERS, RIGHT_WALL_X, WALLS, WINDOW } from './bedroomLayout'
 import { makeHelloPoster, makePlanetPoster, makeWallpaper } from './textures'
 
 // The bedroom's walls (back, left and right; the front is left open for the
-// camera): wallpaper and skirting boards, the
+// camera) and its ceiling: wallpaper, skirting boards and crown moulding, a
+// flush ceiling light, the
 // window above the desk (a real opening through the wall, with glass, looking
 // out on the 3D street; curtains drawn open) and two posters right of the PC.
 
@@ -70,6 +71,8 @@ export function Walls() {
         <meshStandardMaterial color={COLORS.skirting} />
       </mesh>
 
+      <Ceiling />
+
       {/* Window */}
       <group position={[WINDOW.x, windowY, WALLS.back + 0.02]}>
         {/* Clear glass, set into the middle of the wall's thickness */}
@@ -133,6 +136,44 @@ export function Walls() {
           )}
         </group>
       ))}
+    </group>
+  )
+}
+
+/** Painted ceiling over the whole room, crown moulding along the three walls, and a flush round light. */
+function Ceiling() {
+  const top = CEILING_Y
+  const width = RIGHT_WALL_X - WALLS.left
+  const midX = (WALLS.left + RIGHT_WALL_X) / 2
+  const midZ = WALLS.back + WALLS.extent / 2
+  const crown = 0.06 * M
+  return (
+    <group>
+      <mesh position={[midX, top, midZ]} rotation-x={Math.PI / 2} receiveShadow raycast={noRaycast}>
+        <planeGeometry args={[width, WALLS.extent]} />
+        <meshStandardMaterial color={COLORS.ceiling} roughness={0.95} />
+      </mesh>
+      {[
+        { p: [midX, top - crown / 2, WALLS.back + crown / 2], s: [width, crown, crown] },
+        { p: [WALLS.left + crown / 2, top - crown / 2, midZ], s: [crown, crown, WALLS.extent] },
+        { p: [RIGHT_WALL_X - crown / 2, top - crown / 2, midZ], s: [crown, crown, WALLS.extent] },
+      ].map(({ p, s }, i) => (
+        <mesh key={i} position={p as [number, number, number]} raycast={noRaycast}>
+          <boxGeometry args={s as [number, number, number]} />
+          <meshStandardMaterial color={COLORS.skirting} roughness={0.6} />
+        </mesh>
+      ))}
+      {/* Flush light above the middle of the room (switched off: it's daytime) */}
+      <group position={[midX - 6, top, WALLS.back + 1.6 * M]}>
+        <mesh position-y={-0.15} raycast={noRaycast}>
+          <cylinderGeometry args={[0.2 * M, 0.2 * M, 0.3, 40]} />
+          <meshStandardMaterial color="#d9d4c8" roughness={0.5} />
+        </mesh>
+        <mesh position-y={-0.31} rotation-x={Math.PI / 2} raycast={noRaycast}>
+          <circleGeometry args={[0.17 * M, 40]} />
+          <meshStandardMaterial color="#fbf8f0" emissive="#fff3dc" emissiveIntensity={0.15} roughness={0.3} />
+        </mesh>
+      </group>
     </group>
   )
 }

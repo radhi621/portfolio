@@ -1,7 +1,8 @@
 import { profile } from '../data/profile'
 import { useStore } from '../store'
+import { Icon } from './Icon'
 
-// Small centred card that opens without moving the camera (e.g. the guitar →
+// Small centred card that opens without moving the camera (e.g. the guitar pick →
 // hobbies). Close with [x], Esc, or by clicking the backdrop.
 
 export function InfoCard() {
@@ -10,29 +11,34 @@ export function InfoCard() {
   if (card !== 'hobbies') return null
 
   return (
-    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/50 p-4" onClick={() => close(null)}>
+    <div
+      className="absolute inset-0 z-40 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+      onClick={() => close(null)}
+    >
       <div
-        className="term-panel crt relative w-full max-w-md p-6"
+        className="ui-panel relative w-full max-w-md p-6"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Outside of code"
       >
         <button
           onClick={() => close(null)}
-          className="term-btn absolute top-3 right-3 px-2 py-0.5 text-sm"
+          className="ui-btn absolute top-4 right-4 h-8 w-8 justify-center p-0"
           aria-label="Close"
         >
-          [x]
+          <Icon name="close" />
         </button>
-        <h2 className="term-bright term-glow text-xl font-bold">C:\HOBBIES&gt;</h2>
-        <div className="term-dim mt-1 text-sm">Outside of code</div>
-        <ul className="mt-5 space-y-4">
+        <div className="ui-kicker">Outside of code</div>
+        <h2 className="ui-strong mt-1 text-xl font-semibold">Hobbies</h2>
+        <ul className="mt-5 space-y-3">
           {profile.hobbies.map((h) => (
-            <li key={h.title} className="flex gap-3">
-              <span className="text-2xl">{h.icon}</span>
+            <li key={h.title} className="flex gap-3 rounded-xl border border-white/5 bg-white/[0.03] p-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/5 text-xl">
+                {h.icon}
+              </span>
               <div>
-                <div className="term-bright font-bold">{h.title}</div>
-                <p className="text-sm leading-relaxed">{h.text}</p>
+                <div className="ui-strong text-sm font-semibold">{h.title}</div>
+                <p className="ui-muted mt-0.5 text-sm leading-relaxed">{h.text}</p>
               </div>
             </li>
           ))}

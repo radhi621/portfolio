@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { tourSteps } from '../data/tour'
 import { useStore } from '../store'
+import { SpeakerHeader } from './DialogueBox'
 import { useTypewriter } from './useTypewriter'
 
 // Narration panel for the guided tour. → / Enter: next (or finish typing),
@@ -43,55 +44,54 @@ function TourStepPanel({ index }: { index: number }) {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3 sm:p-8">
-      {/* A green terminal, like the screens in the room (no window buttons) */}
       <div
-        className="term-panel crt pointer-events-auto relative w-full max-w-2xl p-5 sm:p-6"
+        className="ui-panel pointer-events-auto relative w-full max-w-2xl p-5 sm:p-6"
         role="dialog"
         aria-label={`Tour: ${step.title}`}
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="term-bright text-sm font-bold tracking-wider">BOLT'S TOUR</div>
-          {/* Progress as blocks: filled for visited stops, bright for this one */}
-          <div className="flex items-center gap-1" aria-label={`Stop ${index + 1} of ${tourSteps.length}`}>
-            {tourSteps.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => goTo(i)}
-                className={`h-3 w-3 cursor-pointer border border-[#2f9c5c] transition-colors ${
-                  i === index ? 'bg-[#b6ffd0]' : i < index ? 'bg-[#2f9c5c]' : 'bg-transparent hover:bg-[#14543a]'
-                }`}
-                aria-label={`Go to stop ${i + 1}`}
-              />
-            ))}
-            <span className="ml-2 text-xs text-[#2f9c5c]">
-              {index + 1}/{tourSteps.length}
-            </span>
-          </div>
+        <SpeakerHeader label="Guided tour">
+          <span className="ui-muted ml-auto text-xs tabular-nums">
+            {index + 1} / {tourSteps.length}
+          </span>
+        </SpeakerHeader>
+        {/* Progress: one segment per stop, filled up to this one */}
+        <div className="mt-4 flex gap-1" aria-label={`Stop ${index + 1} of ${tourSteps.length}`}>
+          {tourSteps.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => goTo(i)}
+              className={`h-1.5 flex-1 cursor-pointer rounded-full transition-colors ${
+                i === index ? 'bg-[var(--accent)]' : i < index ? 'bg-[var(--accent)]/40' : 'bg-white/10 hover:bg-white/20'
+              }`}
+              aria-label={`Go to stop ${i + 1}`}
+            />
+          ))}
         </div>
 
-        <h2 className="term-bright mt-3 text-lg font-bold sm:text-xl">C:\TOUR&gt; {step.title}</h2>
+        <h2 className="ui-strong mt-4 text-lg font-semibold sm:text-xl">{step.title}</h2>
         <p className="sr-only" aria-live="polite">
           {step.title}. {step.text}
         </p>
         <p
           onClick={skip}
           aria-hidden
-          className="term-glow mt-1 min-h-[3.5rem] cursor-pointer text-sm leading-relaxed sm:text-base"
+          className="mt-1 min-h-[3.5rem] cursor-pointer text-sm leading-relaxed text-gray-300 sm:text-[15px]"
         >
           {visible}
-          <span className={done ? 'terminal-cursor' : undefined}>█</span>
+          <span className={`ui-caret ${done ? 'ui-caret-blink' : ''}`} />
         </p>
 
-        <div className="mt-4 flex items-center gap-2 text-sm font-bold">
-          <button onClick={endTour} className="cursor-pointer px-2 py-2 text-[#2f9c5c] hover:text-[#6dff9e]">
-            [ Skip tour ]
+        <div className="mt-4 flex items-center gap-2 text-sm">
+          <button onClick={endTour} className="ui-muted cursor-pointer rounded-lg px-2 py-2 hover:text-white">
+            Skip tour
           </button>
           <div className="flex-1" />
-          <button onClick={() => goTo(index - 1)} disabled={index === 0} className="term-btn px-3 py-1.5">
-            ← Back
+          <button onClick={() => goTo(index - 1)} disabled={index === 0} className="ui-btn h-10 px-3.5">
+            Back
           </button>
-          <button ref={next} onClick={() => goTo(index + 1)} className="term-btn term-btn-primary px-4 py-1.5">
-            {isLast ? 'Finish ✓' : 'Next →'}
+          <button ref={next} onClick={() => goTo(index + 1)} className="ui-btn ui-btn-primary h-10 px-4">
+            {isLast ? 'Finish' : 'Next'}
+            <span className="ui-kbd hidden border-black/10 bg-black/10 text-[var(--accent-ink)] sm:inline">→</span>
           </button>
         </div>
       </div>

@@ -3,22 +3,17 @@ import { profile } from '../data/profile'
 import { REDUCED_MOTION } from '../device'
 import { useStore } from '../store'
 
-// Green "BIOS" boot screen shown while the 3D scene downloads and starts, so
-// the first thing visitors see is on-theme rather than an empty sky. It offers
-// the Quick View straight away for slow connections.
+// Loading screen shown while the 3D scene downloads and starts: your name, a
+// progress bar and what's "booting", so the first thing visitors see is
+// on-theme rather than an empty page. It offers the Quick View straight away
+// for slow connections.
 
-const LINES = [
-  `BIOS v1.0  (c) ${profile.name}`,
-  'Memory test ........ 32768 MB OK',
-  'Detecting drives ... USB: BOOT (sdb1)',
-  'Loading PORTFOLIO.EXE',
-]
+const STEPS = ['Powering on', 'Checking memory', 'Detecting the USB stick', 'Loading the scene']
 /** Never flash by too quickly, even when everything is cached. */
 const MIN_MS = 1400
 /** After this long, say so and point at the Quick View. */
 const SLOW_MS = 12000
 const FADE_MS = 500
-const BAR_CELLS = 24
 
 export function BootScreen() {
   const ready = useStore((s) => s.sceneReady)
@@ -53,18 +48,17 @@ export function BootScreen() {
 
   if (gone) return null
 
-  // One line appears every 300 ms (all at once with reduced motion).
-  const shownLines = REDUCED_MOTION ? LINES.length : Math.min(LINES.length, Math.floor(elapsed / 300) + 1)
+  // A new step every 350 ms (straight to the last with reduced motion).
+  const step = REDUCED_MOTION ? STEPS.length - 1 : Math.min(STEPS.length - 1, Math.floor(elapsed / 350))
   // The bar creeps towards 90% while loading and fills when ready.
   const progress = ready ? 1 : 0.9 * (1 - Math.exp(-elapsed / 2500))
-  const filled = Math.round(progress * BAR_CELLS)
 
   return (
     <div
-      className="crt term-panel fixed inset-0 z-45 flex items-center justify-center border-0 shadow-none transition-opacity"
+      className="fixed inset-0 z-45 flex items-center justify-center transition-opacity"
       style={{
         // Solid, so nothing behind shows through while booting.
-        background: '#06140c',
+        background: 'radial-gradient(ellipse at 50% 40%, #14261d 0%, #0b0d12 60%)',
         opacity: fading ? 0 : 1,
         transitionDuration: `${FADE_MS}ms`,
         pointerEvents: fading ? 'none' : 'auto',
@@ -73,19 +67,30 @@ export function BootScreen() {
       aria-live="polite"
       aria-label={ready ? 'Portfolio loaded' : 'Loading the portfolio'}
     >
-      <div className="term-glow w-full max-w-md px-6 text-sm sm:text-base">
-        {LINES.slice(0, shownLines).map((line) => (
-          <div key={line}>{line}</div>
-        ))}
-        <div className="mt-4 whitespace-pre" aria-hidden>
-          [{'▓'.repeat(filled)}
-          {'░'.repeat(BAR_CELLS - filled)}] {Math.round(progress * 100)}%
+      <div className="flex w-full max-w-sm flex-col items-center px-6 text-center">
+        {/* Bolt's face as the logo */}
+        <div className="flex h-14 w-14 items-center justify-center gap-2 rounded-2xl bg-[#e6dcc3] shadow-lg" aria-hidden>
+          <span className="h-3.5 w-2.5 rounded-full bg-[#0f172a]" />
+          <span className="h-3.5 w-2.5 rounded-full bg-[#0f172a]" />
+        </div>
+        <h1 className="ui-strong mt-5 text-2xl font-semibold tracking-tight">{profile.name}</h1>
+        <p className="ui-muted mt-1 text-sm">{profile.role}</p>
+
+        <div className="mt-8 h-1.5 w-full overflow-hidden rounded-full bg-white/10" aria-hidden>
+          <div
+            className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300"
+            style={{ width: `${Math.round(progress * 100)}%` }}
+          />
+        </div>
+        <div className="ui-muted mt-3 flex w-full justify-between text-xs" aria-hidden>
+          <span>{ready ? 'Ready' : `${STEPS[step]}…`}</span>
+          <span className="tabular-nums">{Math.round(progress * 100)}%</span>
         </div>
         {elapsed > SLOW_MS && !ready && (
-          <div className="term-bright mt-4">The 3D part is taking a while on this connection.</div>
+          <p className="mt-4 text-sm text-gray-300">The 3D part is taking a while on this connection.</p>
         )}
-        <button onClick={openQuickView} className="term-btn mt-6 px-3 py-1.5 text-sm">
-          [Q] Skip to Quick view (no 3D)
+        <button onClick={openQuickView} className="ui-btn mt-8 h-10 px-4 text-sm">
+          Skip to Quick view <span className="ui-kbd">Q</span>
         </button>
       </div>
     </div>

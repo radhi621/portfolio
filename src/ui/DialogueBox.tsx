@@ -1,10 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { dialogue, type DialogueOption } from '../data/dialogue'
 import { useStore } from '../store'
 import { useTypewriter } from './useTypewriter'
 
-// Bolt's chat, as a green terminal: his line types out, then the options
-// appear as a numbered menu. Click an option or press its number.
+// Bolt's chat: his line types out, then the options appear as a numbered
+// menu. Click an option or press its number.
 
 /** Keys for the options, in order (the tenth is 0, like a keyboard's number row). */
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
@@ -57,21 +57,21 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-4 sm:p-8">
-      <div className="term-panel crt pointer-events-auto relative w-full max-w-2xl p-5 sm:p-6">
-        <div className="term-bright mb-2 text-sm font-bold tracking-wider">BOLT&gt;</div>
+      <div className="ui-panel pointer-events-auto relative w-full max-w-2xl p-5 sm:p-6">
+        <SpeakerHeader label="Your guide" />
         <p className="sr-only" aria-live="polite">
           Bolt says: {text}
         </p>
         <p
           onClick={skip}
           aria-hidden
-          className="term-glow min-h-[3.5rem] cursor-pointer text-base leading-relaxed sm:text-lg"
+          className="ui-strong mt-3 min-h-[3.5rem] cursor-pointer text-[15px] leading-relaxed sm:text-base"
         >
           {visible}
-          <span className={done ? 'terminal-cursor' : undefined}>█</span>
+          <span className={`ui-caret ${done ? 'ui-caret-blink' : ''}`} />
         </p>
         <div
-          className={`mt-4 grid grid-cols-2 gap-1.5 transition-opacity duration-300 sm:gap-2 ${
+          className={`mt-4 grid grid-cols-2 gap-2 transition-opacity duration-300 ${
             done ? 'opacity-100' : 'pointer-events-none opacity-0'
           }`}
         >
@@ -80,14 +80,31 @@ function DialogueContent({ text, options }: { text: string; options: DialogueOpt
               key={option.label}
               ref={i === 0 ? firstOption : undefined}
               onClick={() => choose(option)}
-              className="term-btn flex items-baseline gap-1.5 px-2 py-1 text-left text-xs sm:gap-2 sm:px-3 sm:py-1.5 sm:text-base"
+              className="ui-btn justify-start px-3 py-2 text-left text-xs sm:text-sm"
             >
-              {KEYS[i] && <span className="term-dim">[{KEYS[i]}]</span>}
+              {KEYS[i] && <span className="ui-kbd shrink-0">{KEYS[i]}</span>}
               {option.label}
             </button>
           ))}
         </div>
       </div>
+    </div>
+  )
+}
+
+/** Bolt's little avatar, his name and a caption: the header of his dialogue and tour panels. */
+export function SpeakerHeader({ label, children }: { label: string; children?: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center gap-1 rounded-xl bg-[#e6dcc3] shadow-inner" aria-hidden>
+        <span className="h-2 w-1.5 rounded-full bg-[#0f172a]" />
+        <span className="h-2 w-1.5 rounded-full bg-[#0f172a]" />
+      </div>
+      <div className="leading-tight">
+        <div className="ui-strong text-sm font-semibold">Bolt</div>
+        <div className="ui-muted text-xs">{label}</div>
+      </div>
+      {children}
     </div>
   )
 }

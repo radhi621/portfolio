@@ -18,7 +18,7 @@ body,
   -webkit-font-smoothing: antialiased;
 }
 
-/* Scanlines and dark corners over the retro monitors */
+/* Scanlines and dark corners over the screens inside the scene */
 .crt::after {
   content: '';
   position: absolute;
@@ -29,79 +29,137 @@ body,
     radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.45) 100%);
 }
 
-/* Terminal look shared by every 2D panel and button (matches the green screens in the scene) */
-.term-panel {
-  background: rgb(6 20 12 / 0.95);
-  border: 2px solid #2f9c5c;
-  box-shadow: 0 0 22px rgb(93 255 143 / 0.28);
-  color: #6dff9e;
-  font-family: var(--font-mono);
+/* Modern glass UI shared by every 2D overlay: frosted dark panels, soft borders, one green accent */
+:root {
+  --accent: #4ade80;
+  --accent-hover: #86efac;
+  --accent-ink: #052e16;
 }
-.term-glow {
-  text-shadow: 0 0 6px rgb(93 255 143 / 0.6);
+.ui-panel {
+  background: rgb(14 16 21 / 0.74);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 18px;
+  box-shadow:
+    0 18px 50px -12px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  color: #e5e7eb;
 }
-.term-bright {
-  color: #b6ffd0;
+.ui-strong {
+  color: #f9fafb;
 }
-.term-dim {
-  color: #3fae6c;
+.ui-muted {
+  color: #9ca3af;
 }
-.term-btn {
+.ui-kicker {
+  color: #9ca3af;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   cursor: pointer;
-  border: 2px solid #2f9c5c;
-  background: rgb(6 20 12 / 0.92);
-  color: #6dff9e;
-  font-family: var(--font-mono);
-  font-weight: 700;
-  transition: background-color 0.15s, color 0.15s;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 11px;
+  background: rgb(22 24 30 / 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #e5e7eb;
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.1s;
 }
-.term-btn:hover {
-  background: #14543a;
+.ui-btn:hover {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.18);
 }
-.term-btn:disabled {
+.ui-btn:active {
+  transform: translateY(1px);
+}
+.ui-btn:disabled {
   cursor: default;
-  opacity: 0.3;
-  background: transparent;
+  opacity: 0.35;
+  background: rgb(22 24 30 / 0.5);
 }
-.term-btn-primary,
-.term-btn-active {
-  border-color: #6dff9e;
-  background: #6dff9e;
-  color: #06140c;
+.ui-btn-primary,
+.ui-btn-active {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
 }
-.term-btn-primary:hover,
-.term-btn-active:hover {
-  background: #b6ffd0;
+.ui-btn-primary:hover,
+.ui-btn-active:hover {
+  background: var(--accent-hover);
+  border-color: transparent;
+}
+.ui-kbd {
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.07);
+  padding: 0 0.35rem;
+  color: #d1d5db;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 /* A clear focus ring for keyboard users, on every button and link */
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #b6ffd0;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Terminal-style hint bubbles: a blinking block cursor and a gentle bob */
-.terminal-cursor {
-  animation: terminal-blink 1s steps(1) infinite;
+/* Thin typing caret, a soft bob for hints and a ping for "click here" dots */
+.ui-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: var(--accent);
 }
-@keyframes terminal-blink {
+.ui-caret-blink {
+  animation: ui-blink 1s steps(1) infinite;
+}
+@keyframes ui-blink {
   50% {
     opacity: 0;
   }
 }
-.terminal-float {
-  animation: terminal-float 2.4s ease-in-out infinite;
+.ui-float {
+  animation: ui-float 2.6s ease-in-out infinite;
 }
-@keyframes terminal-float {
+@keyframes ui-float {
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
+  }
+}
+.ui-ping {
+  animation: ui-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ui-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
   }
 }
 
 /* Visitors who asked their system for less motion (class set in device.ts) */
-.reduce-motion .terminal-float,
-.reduce-motion .terminal-cursor,
+.reduce-motion .ui-float,
+.reduce-motion .ui-caret-blink,
+.reduce-motion .ui-ping,
 .reduce-motion .animate-bounce,
 .reduce-motion .animate-pulse {
   animation: none;

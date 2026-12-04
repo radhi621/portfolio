@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { useStore } from '../store'
 import { profile } from '../data/profile'
 import { catBubbleRef, doorHintRef } from './anchors'
+import { Icon } from './Icon'
 import { KeyboardNav } from './KeyboardNav'
 
 const CAT_BUBBLE_MS = 5000
-const BUTTON = 'term-btn px-3 py-1.5 text-sm'
+const BUTTON = 'ui-btn h-10 px-3 text-sm'
 
 export function HUD() {
   const focus = useStore((s) => s.focus)
@@ -41,7 +42,8 @@ export function HUD() {
         {/* The tour panel has its own Skip button */}
         {focus !== 'overview' && !touring && (
           <button onClick={goOverview} className={BUTTON}>
-            ← Back <span className="term-dim ml-1 hidden sm:inline">[Esc]</span>
+            <Icon name="back" />
+            Back <span className="ui-kbd ml-0.5 hidden sm:inline">Esc</span>
           </button>
         )}
 
@@ -50,22 +52,26 @@ export function HUD() {
           (place === 'outside' ? (
             // Same as clicking the USB stick (also reachable by keyboard).
             <button onClick={enterHouse} className={BUTTON} title="Boot from the USB stick and go inside the PC" aria-label="Go inside">
-              🚪<span className="ml-1.5 hidden sm:inline">Go inside</span>
+              <Icon name="enter" />
+              <span className="hidden sm:inline">Go inside</span>
             </button>
           ) : (
             <>
               <button onClick={leaveHouse} className={BUTTON} title="Back out to the desk" aria-label="Go outside">
-                🏠<span className="ml-1.5 hidden sm:inline">Outside</span>
+                <Icon name="home" />
+                <span className="hidden sm:inline">Outside</span>
               </button>
               <button onClick={startTour} className={BUTTON} title="Let Bolt show you around" aria-label="Guided tour">
-                🧭<span className="ml-1.5 hidden sm:inline">Tour</span>
+                <Icon name="compass" />
+                <span className="hidden sm:inline">Tour</span>
               </button>
             </>
           ))}
-        {/* Shortcut to the plain 2D page (same as walking through the door) */}
+        {/* Shortcut to the plain 2D page (same as the exhaust fan inside or the mouse outside) */}
         {overview && (
           <button onClick={openQuickView} className={BUTTON} title="Everything on one plain page" aria-label="Quick view">
-            ⚡<span className="ml-1.5 hidden sm:inline">Quick view</span>
+            <Icon name="zap" />
+            <span className="hidden sm:inline">Quick view</span>
           </button>
         )}
         <SoundToggle />
@@ -90,8 +96,8 @@ function SoundToggle() {
       aria-label="Sound effects"
       title={soundOn ? 'Turn sound off' : 'Turn sound on'}
     >
-      {soundOn ? '🔊' : '🔇'}
-      <span className="ml-1.5 hidden sm:inline">Sound {soundOn ? 'on' : 'off'}</span>
+      <Icon name={soundOn ? 'volume' : 'mute'} />
+      <span className="hidden sm:inline">Sound {soundOn ? 'on' : 'off'}</span>
     </button>
   )
 }
@@ -101,24 +107,40 @@ function DoorHint() {
   const show = useStore((s) => s.place === 'outside' && s.focus === 'overview' && !s.entering && !s.fading && !s.quickView)
   return (
     <div ref={doorHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
-      {show && <TerminalHint title="USB:" text="click the BOOT stick to go inside" />}
+      {show && (
+        <Hint>
+          <span className="ui-strong font-medium">Click the BOOT stick</span>
+          <span className="ui-muted">to go inside</span>
+        </Hint>
+      )}
     </div>
   )
 }
 
-/** A tiny terminal window with a prompt and a blinking cursor, like the screens in the scene. */
-function TerminalHint({ title, text }: { title: string; text: string }) {
+/** A floating glass pill with a pulsing dot, pointing down at something in the scene. */
+function Hint({ children }: { children: ReactNode }) {
   return (
-    <div className="term-panel terminal-float mb-2 overflow-hidden whitespace-nowrap">
-      <div className="flex items-center justify-between gap-6 bg-[#14543a] px-2 py-0.5 text-[11px] font-bold text-[#d7ffe6]">
-        <span>{title}</span>
-        <span aria-hidden>_ □ ×</span>
+    <div className="ui-float relative mb-3 flex flex-col items-center">
+      <div className="ui-panel flex items-center gap-2.5 rounded-full py-2 pr-4 pl-3 text-sm whitespace-nowrap">
+        <span className="relative flex h-2.5 w-2.5" aria-hidden>
+          <span className="ui-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-70" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
+        </span>
+        <Icon name="pointer" className="h-4 w-4 text-[var(--accent)]" />
+        {children}
       </div>
-      <div className="term-glow px-3 py-1.5 text-sm">
-        &gt; {text}
-        <span className="terminal-cursor">█</span>
-      </div>
+      <Pointer />
     </div>
+  )
+}
+
+/** The little triangle under a bubble, pointing at its target. */
+function Pointer() {
+  return (
+    <span
+      aria-hidden
+      className="-mt-[7px] h-3 w-3 rotate-45 rounded-[2px] border-r border-b border-white/10 bg-[rgb(14_16_21/0.85)]"
+    />
   )
 }
 
@@ -138,10 +160,12 @@ function CatBubble() {
   return (
     <div ref={catBubbleRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
       {fact && (
-        <div className="term-panel relative mb-2 max-w-64 px-3 py-2 text-sm">
-          <span className="term-bright font-bold">CAT.EXE&gt; Mrrp! 🐾</span> {fact}
-          {/* Little pointer down towards the cat */}
-          <span className="absolute -bottom-[9px] left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 border-r-2 border-b-2 border-[#2f9c5c] bg-[#06140c]" />
+        <div className="mb-2 flex flex-col items-center">
+          <div className="ui-panel max-w-64 rounded-2xl px-4 py-3 text-sm leading-relaxed">
+            <div className="ui-kicker mb-1">Mrrp! 🐾</div>
+            <span className="ui-strong">{fact}</span>
+          </div>
+          <Pointer />
         </div>
       )}
     </div>
@@ -164,7 +188,7 @@ function HoverTooltip() {
   return (
     <div ref={ref} className="pointer-events-none fixed top-0 left-0 z-20">
       {hovered && (
-        <div className="term-panel term-glow px-2.5 py-1 text-sm font-bold whitespace-nowrap">&gt; {hovered}</div>
+        <div className="ui-panel ui-strong rounded-lg px-2.5 py-1 text-[13px] font-medium whitespace-nowrap">{hovered}</div>
       )}
     </div>
   )

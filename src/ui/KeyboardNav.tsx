@@ -3,7 +3,7 @@ import { useStore } from '../store'
 
 // Keyboard (and screen reader) access to everything you can click in the 3D
 // scene. It's the first thing Tab reaches; hidden until then, it appears as a
-// small terminal menu in the top-left corner while any of its buttons has focus.
+// small menu in the top-left corner while any of its buttons has focus.
 
 interface Item {
   label: string
@@ -56,8 +56,8 @@ export function KeyboardNav() {
       aria-label="Jump to"
       className="sr-only fixed top-3 left-3 z-50 focus-within:not-sr-only focus-within:fixed"
     >
-      <div className="term-panel p-3">
-        <div className="term-bright mb-2 text-sm font-bold">JUMP TO&gt;</div>
+      <div className="ui-panel p-3">
+        <div className="ui-kicker mb-2 px-1">Jump to</div>
         <ul ref={list} className="flex flex-col gap-1.5">
           {items.map((item) => (
             <li key={item.label}>
@@ -67,14 +67,16 @@ export function KeyboardNav() {
                   item.run()
                 }}
                 disabled={busy}
-                className="term-btn w-full px-3 py-1 text-left text-sm"
+                className="ui-btn w-full justify-start px-3 py-1.5 text-left text-sm"
               >
                 {item.label}
               </button>
             </li>
           ))}
         </ul>
-        <div className="term-dim mt-2 text-xs">Esc goes back · Tab moves on</div>
+        <div className="ui-muted mt-2 px-1 text-xs">
+          <span className="ui-kbd">Esc</span> goes back · <span className="ui-kbd">Tab</span> moves on
+        </div>
       </div>
     </nav>
   )

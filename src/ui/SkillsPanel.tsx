@@ -28,42 +28,44 @@ export function SkillsPanel() {
 
   return (
     <div
-      className={`term-panel absolute flex flex-col gap-4 overflow-y-auto p-5 ${
+      className={`ui-panel absolute flex flex-col gap-5 overflow-y-auto p-5 ${
         landscape
           ? 'top-1/2 right-6 max-h-[80vh] w-[min(400px,38vw)] -translate-y-1/2'
           : 'inset-x-3 bottom-3 max-h-[30vh]'
       }`}
     >
       <div>
-        <h2 className="term-bright term-glow text-xl font-bold">C:\SKILLS&gt;</h2>
-        <p className="term-dim text-sm">Click a RAM stick to pull it out, then a chip for details.</p>
+        <div className="ui-kicker">The RAM</div>
+        <h2 className="ui-strong mt-0.5 text-xl font-semibold">Skills</h2>
+        <p className="ui-muted mt-1 text-sm">Click a stick to pull it out, then a chip for details.</p>
       </div>
 
       {selected && (
-        <div className="border-2 border-[#2f9c5c] p-4" style={{ borderLeft: `6px solid ${categoryColor(selected.category)}` }}>
+        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] p-4 pl-5">
+          <span className="absolute inset-y-0 left-0 w-1" style={{ background: categoryColor(selected.category) }} />
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="term-bright text-lg font-bold">{selected.name}</h3>
-            <span className="term-dim text-xs tracking-wider uppercase">{selected.category}</span>
+            <h3 className="ui-strong text-lg font-semibold">{selected.name}</h3>
+            <span className="ui-kicker">{selected.category}</span>
           </div>
-          {/* Level as blocks, like a progress bar on an old screen */}
-          <div className="mt-2 flex items-center gap-1" aria-label={`Level ${selected.level} of 5`}>
+          {/* Level as five segments */}
+          <div className="mt-3 flex items-center gap-1" aria-label={`Level ${selected.level} of 5`}>
             {[1, 2, 3, 4, 5].map((n) => (
               <span
                 key={n}
-                className="h-3 flex-1 border border-[#2f9c5c]"
-                style={{ background: n <= selected.level ? categoryColor(selected.category) : 'transparent' }}
+                className="h-1.5 flex-1 rounded-full"
+                style={{ background: n <= selected.level ? categoryColor(selected.category) : 'rgb(255 255 255 / 0.1)' }}
               />
             ))}
-            <span className="term-dim ml-2 text-xs">{selected.level}/5</span>
+            <span className="ui-muted ml-2 text-xs tabular-nums">{selected.level}/5</span>
           </div>
-          <p className="mt-3 text-sm leading-relaxed">{selected.note}</p>
+          <p className="mt-3 text-sm leading-relaxed text-gray-300">{selected.note}</p>
         </div>
       )}
 
       {categories.map((category) => (
         <div key={category}>
-          <div className="term-dim mb-2 flex items-center gap-2 text-xs font-bold tracking-wider uppercase">
-            <span className="h-2.5 w-2.5" style={{ background: categoryColor(category) }} />
+          <div className="ui-kicker mb-2 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full" style={{ background: categoryColor(category) }} />
             {category}
           </div>
           <div className="flex flex-wrap gap-2">
@@ -73,7 +75,7 @@ export function SkillsPanel() {
                 <button
                   key={s.name}
                   onClick={() => selectSkill(s.name === selectedName ? null : s.name)}
-                  className={`term-btn px-3 py-1 text-sm ${s.name === selectedName ? 'term-btn-active' : ''}`}
+                  className={`ui-btn rounded-full px-3 py-1 text-sm ${s.name === selectedName ? 'ui-btn-active' : ''}`}
                 >
                   {s.name}
                 </button>

@@ -14,7 +14,7 @@ import {
   type Surface,
 } from './layout'
 import { BASE_Y, ENTRY_SHOT, EXTERIOR_OVERVIEW, TERMINAL } from './house/deskLayout'
-import { RIGHT_WALL_X, WALL_MARGIN as BEDROOM_MARGIN, WALLS as BEDROOM_WALLS } from './bedroom/bedroomLayout'
+import { CEILING_Y, RIGHT_WALL_X, WALL_MARGIN as BEDROOM_MARGIN, WALLS as BEDROOM_WALLS } from './bedroom/bedroomLayout'
 import { useStore, type Focus, type Place } from '../store'
 import { REDUCED_MOTION } from '../device'
 
@@ -81,7 +81,7 @@ const UP = new Vector3(0, 1, 0)
 
 // Hard bounds for the camera, checked every frame as a backstop to the orbit
 // limits: never below the floor, and never behind the walls: inside, the
-// motherboard tray; outside, the bedroom's back, left and right walls. Every shot in
+// motherboard tray; outside, the bedroom's back, left and right walls and its ceiling. Every shot in
 // getShot() is inside these.
 const MIN_CAMERA_Y = 0.2
 const TRAY_MARGIN = 0.3
@@ -235,7 +235,8 @@ export function CameraRig() {
     const minZ = inside ? CASE_BOX.minZ + TRAY_MARGIN : BEDROOM_WALLS.back + BEDROOM_MARGIN
     const maxX = inside ? Infinity : RIGHT_WALL_X - BEDROOM_MARGIN
     const x = Math.min(Math.max(end.x, minX), maxX)
-    const y = Math.max(end.y, MIN_CAMERA_Y)
+    const maxY = inside ? Infinity : CEILING_Y - BEDROOM_MARGIN
+    const y = Math.min(Math.max(end.y, MIN_CAMERA_Y), maxY)
     const z = Math.max(end.z, minZ)
     if (x !== end.x || y !== end.y || z !== end.z) c.setPosition(x, y, z, true)
   })
