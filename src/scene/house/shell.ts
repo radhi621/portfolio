@@ -65,7 +65,7 @@ const SECTION_LABELS: Partial<Record<Focus, string>> = {
   projects: 'Projects                (GPU display)',
   laptop: 'CV, GitHub & links      (system screen)',
   achievements: 'Achievements            (sensor panel)',
-  cat: 'Hobbies & the cat       (PSU shroud)',
+  cat: 'Hobbies & the cat       (graphics card)',
   exit: 'Found the way out       (exhaust fan)',
 }
 

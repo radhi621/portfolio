@@ -53,10 +53,13 @@ export const SYSTEM_SCREEN = { x: 11.6, y: 35.2, width: 15.2, height: 9.5 }
 export const SENSOR_SCREEN = { x: 15, y: 22.6, width: 8.6, height: 6.29 }
 export const SCREEN_Z = CASE_IN.tray + 0.9
 
+/** The cat sleeps on top of the warm graphics card, lying along it, clear of its power cables. */
+export const CAT = { x: -6, y: GPU.top, z: 5.1, rotation: Math.PI / 2, scale: 11 }
+/** Guitar-pick sticker (hobbies) on the card's front, in the corner above its left fan. */
+export const PICK = { x: -18.7, y: 23.6, z: GPU.front + 0.03, scale: 0.7 }
+
 /** Things on and around the PSU shroud. */
-export const CAT = { x: -14, z: 8.6 }
 export const BOLT_DOCK = { x: 16.2, z: 5.2 }
-export const PICK = { x: 4.5, y: 5.2 }
 export const RGB_HUB = { x: 17.4, y: 5.5 }
 export const NAME_PLATE = { x: -11, y: 5.5 }
 

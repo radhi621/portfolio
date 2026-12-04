@@ -13,9 +13,10 @@ import { catBubbleRef } from '../../ui/anchors'
 
 // The PSU shroud: the box along the floor that hides the power supply and the
 // cable mess. On its front: a brushed name plate (the case "badge" with your
-// name and role), a window onto the PSU, a guitar-pick sticker (hobbies) and
-// the RGB controller (rainbow ↔ stealth white). On top: the cat, asleep in the
-// warm air, and Bolt's dock (see Robot).
+// name and role), a window onto the PSU and the RGB controller (rainbow ↔
+// stealth white). On top: Bolt's dock (see Robot).
+// Also here: the cat, asleep on top of the warm graphics card, and the
+// guitar-pick sticker (hobbies) on the card's front.
 
 const LEFT = CASE_IN.rear + WALL
 const RIGHT = CASE_IN.front - WALL
@@ -107,7 +108,7 @@ function Pick({ live }: { live: boolean }) {
     return s
   }, [])
   const pick = (
-    <group position={[PICK.x, PICK.y, FRONT + 0.03]} rotation-z={0.25}>
+    <group position={[PICK.x, PICK.y, PICK.z]} rotation-z={0.25} scale={PICK.scale}>
       <mesh>
         <shapeGeometry args={[shape, 24]} />
         <meshStandardMaterial color="#f59e0b" roughness={0.35} />
@@ -169,11 +170,9 @@ function RgbHub({ live }: { live: boolean }) {
 
 const CAT_FUR = '#e8954f'
 const CAT_DARK = '#b8682c'
-/** The cat model is built in metres-ish units; this makes her about 9 cm long. */
-const CAT_SCALE = 17
-const BUBBLE = new Vector3(...inside(CAT.x, SHROUD.top + 9, CAT.z))
+const BUBBLE = new Vector3(...inside(CAT.x, CAT.y + 8, CAT.z))
 
-/** Sleeping cat, curled up on the warm shroud. Breathes slowly; lifts her head when petted. */
+/** Sleeping cat, curled up on the warm graphics card (about 8 cm long). Breathes slowly; lifts her head when petted. */
 function Cat({ live }: { live: boolean }) {
   const petCat = useStore((s) => s.petCat)
   const awake = useStore((s) => live && s.catFact !== null)
@@ -189,7 +188,7 @@ function Cat({ live }: { live: boolean }) {
   })
 
   const cat = (
-    <group position={[CAT.x, SHROUD.top, CAT.z]} rotation-y={0.5} scale={CAT_SCALE}>
+    <group position={[CAT.x, CAT.y, CAT.z]} rotation-y={CAT.rotation} scale={CAT.scale}>
       <mesh ref={body} position={[0, 0.12, -0.05]} scale={[0.85, 0.6, 1.25]} castShadow>
         <sphereGeometry args={[0.2, 24, 16]} />
         <meshStandardMaterial color={CAT_FUR} roughness={0.9} />

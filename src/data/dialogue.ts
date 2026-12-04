@@ -67,7 +67,7 @@ export const dialogue: Record<string, DialogueNode> = {
     ],
   },
   funfact: {
-    text: `${profile.funFacts[0]} Psst — pet the cat on the PSU shroud for more!`,
+    text: `${profile.funFacts[0]} Psst — pet the cat on the graphics card for more!`,
     options: [{ label: 'Back to the menu', next: 'menu' }],
   },
   robot: {
