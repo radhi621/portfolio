@@ -3,8 +3,8 @@ import { profile } from '../data/profile'
 import { categoryColor, skillCategories as categories } from '../data/skillColors'
 import { useStore } from '../store'
 
-// Shown while the camera is on the memory rack. Lists every skill (so it also
-// works without clicking tiny RAM sticks) and details the selected one.
+// Shown while the camera is on the RAM. Lists every skill (so it also works
+// without clicking the sticks) and details the selected one.
 
 function useLandscape() {
   const [landscape, setLandscape] = useState(() => window.innerWidth >= window.innerHeight)
@@ -18,7 +18,7 @@ function useLandscape() {
 
 export function SkillsPanel() {
   // Hidden during the tour, which has its own narration panel.
-  const focused = useStore((s) => s.focus === 'bookshelf' && s.tourStep === null)
+  const focused = useStore((s) => s.focus === 'memory' && s.tourStep === null)
   const selectedName = useStore((s) => s.selectedSkill)
   const selectSkill = useStore((s) => s.selectSkill)
   const landscape = useLandscape()
@@ -36,7 +36,7 @@ export function SkillsPanel() {
     >
       <div>
         <h2 className="term-bright term-glow text-xl font-bold">C:\SKILLS&gt;</h2>
-        <p className="term-dim text-sm">Click a RAM stick to pull it out.</p>
+        <p className="term-dim text-sm">Click a RAM stick to pull it out, then a chip for details.</p>
       </div>
 
       {selected && (

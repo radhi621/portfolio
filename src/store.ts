@@ -3,22 +3,24 @@ import { profile } from './data/profile'
 import { tourSteps } from './data/tour'
 import { playSound, unlockAudio } from './audio'
 
-/** Objects you can zoom into from the overview (besides the robot and laptop). */
-export type Spot = 'bookshelf' | 'projects' | 'achievements' | 'corner' | 'door'
-export type Focus = 'overview' | 'robot' | 'laptop' | Spot
+/** Parts inside the PC you can zoom into from the overview (besides Bolt and the system screen). */
+export type Spot = 'memory' | 'projects' | 'achievements' | 'cat' | 'exit'
+/** 'laptop' is the small system screen inside the case; 'monitor' is the desk monitor outside. */
+export type Focus = 'overview' | 'robot' | 'laptop' | 'monitor' | Spot
 export type LaptopPage = 'home' | 'cv' | 'github' | 'links'
 /** Small pop-up cards that open without moving the camera. */
 export type InfoCard = 'hobbies'
-/** Outside = the retro-computer house; inside = the room. */
+/** Outside = the desk with the PC on it; inside = inside the PC case. */
 export type Place = 'outside' | 'inside'
 
-/** How long the door takes to swing open before the Quick View appears. */
-const DOOR_OPEN_MS = 650
+/** How long the exhaust fan spins up before the Quick View appears. */
+const EXIT_SPIN_MS = 800
 
-// Going inside: the floppy door slides open and the camera flies at it, the
-// screen fades to dark, the room swaps in behind the fade, then it fades back.
-const ENTER_FADE_MS = 700
-const ENTER_SWITCH_MS = 1250
+// Going inside: the USB stick's light flickers, the monitor boots and the
+// camera flies at the glass side panel, the screen fades to dark, the inside
+// of the case swaps in behind the fade, then it fades back.
+const ENTER_FADE_MS = 1100
+const ENTER_SWITCH_MS = 1650
 /** Going back outside: fade out, swap, fade in. */
 const LEAVE_SWITCH_MS = 450
 
@@ -26,6 +28,11 @@ const LEAVE_SWITCH_MS = 450
 export const PRINT_SECONDS = 1.6
 
 const SOUND_KEY = 'portfolio-sound'
+
+/** Adds a section to the visited list once (the overview doesn't count). */
+function visit(list: Focus[], focus: Focus) {
+  return focus === 'overview' || list.includes(focus) ? list : [...list, focus]
+}
 
 /** The visitor's sound choice from an earlier visit (off unless they turned it on). */
 function savedSoundOn() {
@@ -36,7 +43,7 @@ function savedSoundOn() {
   }
 }
 
-/** Deep link: portfolio.com/#room skips the house and starts in the room. */
+/** Deep link: portfolio.com/#room skips the desk and starts inside the PC. */
 const START_INSIDE = window.location.hash === '#room'
 
 interface PortfolioState {
@@ -44,17 +51,17 @@ interface PortfolioState {
   sceneReady: boolean
   /** The printer outside is printing the CV. */
   printing: boolean
-  /** Retro sound effects (off by default; remembered in this browser). */
+  /** Sound effects (off by default; remembered in this browser). */
   soundOn: boolean
-  /** Whether the visitor is outside the house or inside the room. */
+  /** Whether the visitor is at the desk outside or inside the PC. */
   place: Place
-  /** True while the floppy door opens and the camera flies in. */
+  /** True while booting from the USB stick and the camera flies in. */
   entering: boolean
   /** Full-screen dark fade, used to hide the swap between outside and inside. */
   fading: boolean
   /** Where the camera is looking. */
   focus: Focus
-  /** Which "app" is open on the laptop screen. */
+  /** Which "app" is open on the system screen inside the case. */
   laptopPage: LaptopPage
   /** Current robot dialogue node id, or null when the chat is closed. */
   dialogueNode: string | null
@@ -62,13 +69,16 @@ interface PortfolioState {
   hovered: string | null
   /** Hides the "click the robot" hint after the first chat. */
   hasMetRobot: boolean
-  /** Skill whose book is pulled off the shelf. */
+  /** Skill selected on a pulled-out RAM stick. */
   selectedSkill: string | null
-  /** Room lights (wall switch). Off = night mode: only the lamps and screens glow. */
-  lightsOn: boolean
-  /** The plain 2D page (opened through the door). */
+  /** RGB lighting (the RGB controller): rainbow when on, a calm all-white "stealth" mode when off. */
+  rgbOn: boolean
+  /** The plain 2D page (opened through the exhaust fan, the mouse outside or the HUD). */
   quickView: boolean
-  doorOpen: boolean
+  /** The exhaust fan is spinning up to blow you out to the Quick View. */
+  exitOpen: boolean
+  /** Sections seen so far, in order (drives the playful stats on the LCDs and the monitor's log). */
+  visited: Focus[]
   /** Index of the fun fact the cat is saying, or null when it's asleep. */
   catFact: number | null
   /** Increments on every pet, so repeated pets restart the bubble timer. */
@@ -77,9 +87,9 @@ interface PortfolioState {
   /** Index into tourSteps while the guided tour runs, else null. */
   tourStep: number | null
 
-  /** Open the floppy door and go into the room. */
+  /** Boot from the USB stick and go inside the PC. */
   enterHouse: () => void
-  /** Step back outside to the house. */
+  /** Step back outside to the desk. */
   leaveHouse: () => void
   goOverview: () => void
   talkToRobot: () => void
@@ -89,9 +99,11 @@ interface PortfolioState {
   setDialogueNode: (id: string | null) => void
   setHovered: (label: string | null) => void
   selectSkill: (name: string | null) => void
-  toggleLights: () => void
-  /** Swing the door open, then show the Quick View. */
-  openDoor: () => void
+  toggleRgb: () => void
+  /** Spin the exhaust fan up, then show the Quick View. */
+  openExit: () => void
+  /** Zoom into the monitor outside, or back out. */
+  focusMonitor: () => void
   openQuickView: () => void
   closeQuickView: () => void
   petCat: () => void
@@ -122,9 +134,10 @@ export const useStore = create<PortfolioState>((set, get) => ({
   hovered: null,
   hasMetRobot: false,
   selectedSkill: null,
-  lightsOn: true,
+  rgbOn: true,
   quickView: false,
-  doorOpen: false,
+  exitOpen: false,
+  visited: [],
   catFact: null,
   catPets: 0,
   infoCard: null,
@@ -133,7 +146,7 @@ export const useStore = create<PortfolioState>((set, get) => ({
   enterHouse: () => {
     const s = get()
     if (s.place === 'inside' || s.entering) return
-    set({ entering: true, hovered: null })
+    set({ entering: true, hovered: null, focus: 'overview' })
     setTimeout(() => set({ fading: true }), ENTER_FADE_MS)
     setTimeout(() => set({ place: 'inside', entering: false, fading: false, focus: 'overview' }), ENTER_SWITCH_MS)
   },
@@ -155,39 +168,50 @@ export const useStore = create<PortfolioState>((set, get) => ({
   // Any navigation the visitor does themselves ends the tour (tourStep: null).
   goOverview: () => set({ focus: 'overview', dialogueNode: null, selectedSkill: null, tourStep: null }),
   talkToRobot: () =>
-    set({
+    set((s) => ({
       focus: 'robot',
+      visited: visit(s.visited, 'robot'),
       dialogueNode: 'start',
       hasMetRobot: true,
       hovered: null,
       selectedSkill: null,
       tourStep: null,
-    }),
+    })),
   openLaptop: (page) =>
     set((s) => ({
       focus: 'laptop',
+      visited: visit(s.visited, 'laptop'),
       laptopPage: page ?? s.laptopPage,
       dialogueNode: null,
       hovered: null,
       tourStep: null,
     })),
-  focusOn: (spot) => set({ focus: spot, dialogueNode: null, hovered: null, selectedSkill: null, tourStep: null }),
+  focusOn: (spot) =>
+    set((s) => ({
+      focus: spot,
+      visited: visit(s.visited, spot),
+      dialogueNode: null,
+      hovered: null,
+      selectedSkill: null,
+      tourStep: null,
+    })),
+  focusMonitor: () => set((s) => ({ focus: s.focus === 'monitor' ? 'overview' : 'monitor', hovered: null })),
   setLaptopPage: (laptopPage) => set({ laptopPage }),
   setDialogueNode: (dialogueNode) => set({ dialogueNode }),
   setHovered: (hovered) => set({ hovered }),
   selectSkill: (selectedSkill) => set({ selectedSkill }),
-  toggleLights: () => set((s) => ({ lightsOn: !s.lightsOn })),
+  toggleRgb: () => set((s) => ({ rgbOn: !s.rgbOn })),
 
-  openDoor: () => {
-    if (get().doorOpen) return
-    set({ doorOpen: true, hovered: null })
+  openExit: () => {
+    if (get().exitOpen) return
+    set({ exitOpen: true, hovered: null })
     setTimeout(() => {
-      if (get().doorOpen) get().openQuickView()
-    }, DOOR_OPEN_MS)
+      if (get().exitOpen) get().openQuickView()
+    }, EXIT_SPIN_MS)
   },
   openQuickView: () =>
-    set({ quickView: true, doorOpen: true, focus: 'overview', dialogueNode: null, hovered: null, tourStep: null }),
-  closeQuickView: () => set({ quickView: false, doorOpen: false }),
+    set({ quickView: true, exitOpen: true, focus: 'overview', dialogueNode: null, hovered: null, tourStep: null }),
+  closeQuickView: () => set({ quickView: false, exitOpen: false }),
 
   petCat: () => set((s) => ({ catPets: s.catPets + 1, catFact: s.catPets % profile.funFacts.length })),
   hideCatFact: () => set({ catFact: null }),
@@ -220,6 +244,7 @@ export const useStore = create<PortfolioState>((set, get) => ({
     set((s) => ({
       tourStep: index,
       focus: step.focus,
+      visited: visit(s.visited, step.focus),
       laptopPage: step.laptopPage ?? s.laptopPage,
       dialogueNode: null,
       hovered: null,

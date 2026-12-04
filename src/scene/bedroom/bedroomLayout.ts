@@ -1,6 +1,5 @@
-// The real room around the PC: a cozy 90s bedroom in daytime. Everything is at
-// real-world proportions: the PC case (6 units wide) stands for a 45 cm tower,
-// so one metre is about 13.3 units. The room lines up with the PC: the desk
+// The real room around the PC: a cozy bedroom in daytime. Everything is at
+// real-world proportions: one metre is about 13.3 units. The room lines up with the PC: the desk
 // stands against the back wall (-z) with the window above it, the left wall
 // (-x) closes the corner, and the chair, rug and floor are in front.
 
@@ -26,20 +25,20 @@ export const WINDOW = { x: -6, width: 1.0 * M, height: 1.1 * M, bottom: DESK.y +
 /** How far the open curtains hang beyond each side of the window. */
 export const CURTAIN_OFFSET = 0.13 * M
 
-/** Posters on the back wall, just right of the PC, where the starting view shows them. */
+/** Posters on the back wall, above the monitor and the tower. */
 export const POSTERS = [
-  { x: 6.6, y: 6.4, width: 0.3 * M, height: 0.42 * M, tilt: 0.03 },
-  { x: 11.6, y: 6.8, width: 0.32 * M, height: 0.32 * M, tilt: -0.04 },
+  { x: 3.4, y: 9.4, width: 0.3 * M, height: 0.42 * M, tilt: 0.03 },
+  { x: 10.4, y: 9.6, width: 0.32 * M, height: 0.32 * M, tilt: -0.04 },
 ]
 
 /** Desk lamp at the back left of the desk, its head reaching over towards the PC. */
 export const LAMP = { base: [-6.6, -1.5] as const }
 
-/** Mug at the front left of the desk. */
-export const MUG = { x: -6, z: 4.6, radius: 0.045 * M, height: 0.1 * M }
+/** Mug on the desk mat, left of the keyboard. */
+export const MUG = { x: -2.4, z: 6.0, radius: 0.045 * M, height: 0.1 * M }
 
-/** Office chair, pushed back from the desk and turned a little, front left. */
-export const CHAIR = { x: -4.5, z: 12, rotationY: 0.7 }
+/** Office chair, pushed back from the desk and turned a little, off to the far left (out of the starting view). */
+export const CHAIR = { x: -12.5, z: 12.5, rotationY: 0.9 }
 
 /** Rug on the floor in front of the desk. */
 export const RUG = { x: 0, z: 13, width: 2.0 * M, depth: 1.4 * M }

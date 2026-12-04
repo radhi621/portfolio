@@ -1,29 +1,48 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
-import { MathUtils, Vector3, type Group, type Mesh, type MeshStandardMaterial } from 'three'
+import { Color, MathUtils, MeshStandardMaterial, type Group, type Mesh, type PointLight } from 'three'
 import { Clickable } from './Clickable'
-import { ScreenAnchor } from './ScreenAnchor'
-import { ROBOT_POSITION } from './layout'
-import { BEIGE, BEIGE_DARK } from './retro'
+import { ROBOT_POSITION, ROBOT_SCALE } from './layout'
 import { useStore } from '../store'
 import { REDUCED_MOTION } from '../device'
-import { robotHintRef } from '../ui/anchors'
 
 /** Height of the charging dock the robot floats above. */
 const DOCK_HEIGHT = 0.07
-const HINT_POSITION = ROBOT_POSITION.clone().add(new Vector3(0, 2.15 + DOCK_HEIGHT, 0))
 
-// Robot made of primitives, in the old PC's beige. It floats, always turns to face the
-// camera (i.e. the visitor), and "talks" (blinking mouth + antenna) while the
-// dialogue or tour is running.
+// Bolt: a little robot made of primitives, in old-PC beige, who lives inside
+// the case. He hovers on his dock on top of the PSU shroud (his face also
+// shows on the cooler's pump LCD), always turns to face the camera (i.e. the
+// visitor), and "talks" (blinking mouth + antenna) while the dialogue or tour
+// is running. Modelled at about 2 units tall, then scaled by ROBOT_SCALE.
 
+/** Bolt keeps the old-PC beige: he's the one retro thing in this modern build. */
+const BEIGE = '#e6dcc3'
+const BEIGE_DARK = '#cfc3a6'
 const EYE = { color: '#7dd3fc', emissive: '#38bdf8' }
 /** Chest light + antenna ball. */
 const ACCENT = { color: '#3b82f6', emissive: '#60a5fa' }
 
-/** Head height above the robot's origin (dock + hover + neck), for aiming. */
-const HEAD_HEIGHT = DOCK_HEIGHT + 0.12 + 1.33
+/** Label shown while hovering; also how we know the robot is hovered. */
+const LABEL = 'Talk to the robot'
+/**
+ * Inviting glow over the whole body, in the front door's green and at its pace,
+ * so visitors can tell he's the thing to click. It fades out while you talk to him.
+ */
+const GLOW = { color: new Color('#5dff8f'), rate: 0.8, max: 0.55, hover: 0.75, light: 1.6 }
+
+/** The beige shell, shared by every body part so it all glows together. */
+function shellMaterial(color: string) {
+  const mat = new MeshStandardMaterial({ color, roughness: 0.6, emissive: GLOW.color, emissiveIntensity: 0 })
+  // Drives its own emissive glow (incl. on hover), so Clickable leaves it alone.
+  mat.userData.keepEmissive = true
+  return mat
+}
+const SHELL = shellMaterial(BEIGE)
+const SHELL_DARK = shellMaterial(BEIGE_DARK)
+
+/** Head height above the robot's origin (dock + hover + neck) in world units, for aiming. */
+const HEAD_HEIGHT = (DOCK_HEIGHT + 0.12 + 1.33) * ROBOT_SCALE
 /** How far the head turns on its own before the body turns to help. */
 const MAX_HEAD_YAW = 0.7
 const MAX_HEAD_PITCH = 0.5
@@ -49,12 +68,24 @@ export function Robot() {
   const mouth = useRef<Mesh>(null)
   const antenna = useRef<MeshStandardMaterial>(null)
   const dockRing = useRef<MeshStandardMaterial>(null)
+  const glowLight = useRef<PointLight>(null)
+  /** 0..1, eased towards 1 while the robot is waiting to be clicked. */
+  const glowOn = useRef(1)
 
   useFrame(({ clock, camera }, delta) => {
     const t = clock.elapsedTime
     if (body.current) body.current.position.y = DOCK_HEIGHT + 0.12 + (REDUCED_MOTION ? 0 : Math.sin(t * 1.6) * 0.05)
     // Dock ring "breathes" like a charging indicator.
     if (dockRing.current) dockRing.current.emissiveIntensity = 0.7 + Math.sin(t * 1.2) * 0.5
+
+    const { focus: now, hovered } = useStore.getState()
+    glowOn.current = MathUtils.damp(glowOn.current, now === 'overview' ? 1 : 0, 6, delta)
+    // A steady glow instead of a pulse for visitors who asked for less motion.
+    const wave = REDUCED_MOTION ? 0.6 : (Math.sin(t * Math.PI * 2 * GLOW.rate) + 1) / 2
+    const glow = hovered === LABEL ? GLOW.hover : wave * GLOW.max * glowOn.current
+    SHELL.emissiveIntensity = glow
+    SHELL_DARK.emissiveIntensity = glow
+    if (glowLight.current) glowLight.current.intensity = glow * GLOW.light
 
     // Face the camera. The robot faces +z at rest, so the yaw to the camera is
     // atan2(dx, dz). The head takes up to MAX_HEAD_YAW of the turn and the body
@@ -86,10 +117,7 @@ export function Robot() {
   })
 
   return (
-    <group position={ROBOT_POSITION}>
-      {/* Keeps the HUD's "click me" bubble above the robot's head */}
-      <ScreenAnchor position={HINT_POSITION} target={robotHintRef} />
-
+    <group position={ROBOT_POSITION} scale={ROBOT_SCALE}>
       {/* Charging dock the robot hovers over */}
       <mesh position={[0, DOCK_HEIGHT / 2, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.58, 0.64, DOCK_HEIGHT, 40]} />
@@ -105,18 +133,25 @@ export function Robot() {
         <meshBasicMaterial color="#000" transparent opacity={0.25} />
       </mesh>
 
-      <Clickable label="Talk to the robot" onSelect={talkToRobot} disabled={focus === 'robot'}>
+      {/* Green light spilling onto the dock and floor, in step with the glow */}
+      <pointLight
+        ref={glowLight}
+        position={[0, 1, 0.6]}
+        color={GLOW.color}
+        intensity={0}
+        distance={2.5 * ROBOT_SCALE}
+        decay={2}
+      />
+
+      <Clickable label={LABEL} onSelect={talkToRobot} disabled={focus === 'robot'}>
         <group ref={body}>
           {/* Base / hover jet */}
-          <mesh position={[0, 0.15, 0]} castShadow>
+          <mesh position={[0, 0.15, 0]} material={SHELL_DARK} castShadow>
             <cylinderGeometry args={[0.22, 0.3, 0.2, 24]} />
-            <meshStandardMaterial color={BEIGE_DARK} roughness={0.6} />
           </mesh>
 
           {/* Torso */}
-          <RoundedBox args={[0.8, 0.75, 0.55]} radius={0.12} position={[0, 0.65, 0]} castShadow>
-            <meshStandardMaterial color={BEIGE} roughness={0.6} />
-          </RoundedBox>
+          <RoundedBox args={[0.8, 0.75, 0.55]} radius={0.12} position={[0, 0.65, 0]} material={SHELL} castShadow />
           {/* Chest light */}
           <mesh position={[0, 0.7, 0.28]}>
             <circleGeometry args={[0.09, 24]} />
@@ -131,18 +166,15 @@ export function Robot() {
           {/* Arms */}
           {[-1, 1].map((side) => (
             <group key={side} position={[side * 0.48, 0.8, 0]} rotation-z={side * 0.25}>
-              <mesh position={[0, -0.22, 0]} castShadow>
+              <mesh position={[0, -0.22, 0]} material={SHELL_DARK} castShadow>
                 <capsuleGeometry args={[0.07, 0.35, 4, 12]} />
-                <meshStandardMaterial color={BEIGE_DARK} roughness={0.6} />
               </mesh>
             </group>
           ))}
 
           {/* Head */}
           <group ref={head} position={[0, 1.33, 0]}>
-            <RoundedBox args={[0.78, 0.58, 0.6]} radius={0.14} castShadow>
-              <meshStandardMaterial color={BEIGE} roughness={0.6} />
-            </RoundedBox>
+            <RoundedBox args={[0.78, 0.58, 0.6]} radius={0.14} material={SHELL} castShadow />
             {/* Face screen */}
             <RoundedBox args={[0.62, 0.4, 0.05]} radius={0.06} position={[0, 0, 0.29]}>
               <meshStandardMaterial color="#0f172a" roughness={0.2} />

@@ -1,74 +1,46 @@
-import { Euler, Vector3 } from 'three'
+import { Vector3 } from 'three'
+import {
+  BOLT_DOCK,
+  CASE_IN,
+  CAT,
+  GPU,
+  GPU_SCREEN,
+  INSIDE_SCALE,
+  PICK,
+  PULLED_STICK,
+  REAR_FAN,
+  SCREEN_Z,
+  SENSOR_SCREEN,
+  SHROUD,
+  SYSTEM_SCREEN,
+  WALL,
+  inside,
+} from './pc/caseLayout'
 
-// Shared positions so the scene and the camera rig agree on where things are.
-// Units are roughly metres. The room's back wall is at z = -5, left wall at x = -5.
+// World-space positions inside the PC (the case-local centimetres of
+// pc/caseLayout, scaled by INSIDE_SCALE: 1 unit = 5 cm), so the scene and
+// the camera rig agree on where things are.
 
-export const ROOM_SIZE = 10
+/** The case interior as a world-space box: x rear → front, y floor → roof, z tray → glass. */
+export const CASE_BOX = {
+  minX: CASE_IN.rear * INSIDE_SCALE,
+  maxX: CASE_IN.front * INSIDE_SCALE,
+  maxY: CASE_IN.top * INSIDE_SCALE,
+  minZ: CASE_IN.tray * INSIDE_SCALE,
+  maxZ: CASE_IN.glass * INSIDE_SCALE,
+}
+export const CASE_CENTER = new Vector3(0, CASE_BOX.maxY / 2, 0)
 
-export const ROBOT_POSITION = new Vector3(0, 0, 0.4)
+/** Bolt hovers on his dock on top of the PSU shroud, about 7 cm tall. */
+export const ROBOT_POSITION = new Vector3(...inside(BOLT_DOCK.x, SHROUD.top, BOLT_DOCK.z))
+export const ROBOT_SCALE = 0.72
 
-export const DESK_POSITION = new Vector3(2.4, 0, -3.6)
-export const DESK_HEIGHT = 0.95
+/** HTML resolutions of the screens inside (same aspect ratios as the screens). */
+export const PROJECTS_PX = { width: 1560, height: 990 }
+export const SYSTEM_PX = { width: 1280, height: 800 }
+export const ACHIEVEMENTS_PX = { width: 1040, height: 760 }
 
-// Laptop sits on the desk.
-export const LAPTOP_POSITION = new Vector3(DESK_POSITION.x, DESK_HEIGHT, DESK_POSITION.z + 0.05)
-export const LAPTOP_BASE = { width: 1.3, depth: 0.85, thickness: 0.04 }
-export const LAPTOP_LID = { width: 1.3, height: 0.84, thickness: 0.035 }
-/** How far the lid leans back, in radians. */
-export const LAPTOP_TILT = 0.22
-
-// The visible display area inside the lid (16:10).
-export const SCREEN = { width: 1.2, height: 0.75 }
-/** Pixel size of the HTML rendered on the screen. */
-export const SCREEN_PX = { width: 1280, height: 800 }
-
-/** Lid rotation (leans back around the hinge). */
-export const LID_ROTATION = new Euler(-LAPTOP_TILT, 0, 0)
-/** Hinge position relative to the laptop origin (back edge of the base). */
-export const HINGE_OFFSET = new Vector3(0, LAPTOP_BASE.thickness, -LAPTOP_BASE.depth / 2)
-/** Screen centre relative to the hinge, before rotation. */
-export const SCREEN_LOCAL = new Vector3(0, LAPTOP_LID.height / 2, LAPTOP_LID.thickness / 2 + 0.002)
-
-/** Desk lamp: base position on the desk, and where its bulb light sits. */
-export const LAMP_POSITION = new Vector3(DESK_POSITION.x - 1.0, DESK_HEIGHT, DESK_POSITION.z - 0.25)
-export const LAMP_BULB = LAMP_POSITION.clone().add(new Vector3(0.15, 0.5, 0.05))
-
-/** Light switch on the back wall, right of the desk, at hand height. */
-export const LIGHT_SWITCH_POSITION = new Vector3(4.3, 1.35, -ROOM_SIZE / 2)
-
-// --- Decor -------------------------------------------------------------------
-
-export const WALL_HEIGHT = 5
-/** Height of the wood panelling on the lower walls. */
-export const WAINSCOT_HEIGHT = 1.1
-
-/** Window on the left wall (facing +x). Width runs along z. */
-export const WINDOW = { center: new Vector3(-ROOM_SIZE / 2, 2.6, 1.2), width: 2.0, height: 1.5 }
-/** Door on the left wall, near the front. Position is the bottom centre. */
-export const DOOR = { position: new Vector3(-ROOM_SIZE / 2, 0, 3.65), width: 1.05, height: 2.2 }
-export const PLANT_POSITION = new Vector3(-4.35, 0, -0.55)
-
-/** Wall clock on the back wall, right of the achievements frame. */
-export const CLOCK_POSITION = new Vector3(3.6, 3.45, -ROOM_SIZE / 2)
-
-/** Pendant light hanging from the (invisible) ceiling. `bulb` is where the light sits. */
-export const PENDANT_BULB = new Vector3(-1.3, 3.55, 1.7)
-
-// Reading corner, front-right
-export const READING_RUG = { center: new Vector3(3.3, 0, 2.6), width: 2.8, depth: 2.3 }
-export const BEANBAG_POSITION = new Vector3(3.2, 0, 2.5)
-export const CAT_POSITION = BEANBAG_POSITION.clone().add(new Vector3(0, 0.8, 0))
-export const SIDE_TABLE_POSITION = new Vector3(2.0, 0, 3.35)
-export const FLOOR_LAMP_POSITION = new Vector3(4.45, 0, 1.45)
-export const FLOOR_LAMP_BULB = FLOOR_LAMP_POSITION.clone().add(new Vector3(0, 1.55, 0))
-export const GUITAR_POSITION = new Vector3(4.45, 0, 3.4)
-
-// --- Wall pieces -------------------------------------------------------------
-
-const BACK_WALL_Z = -ROOM_SIZE / 2
-const LEFT_WALL_X = -ROOM_SIZE / 2
-
-/** A flat, focusable surface: centre of its front face, facing direction and size. */
+/** A flat, focusable surface: centre of its front face, facing direction and size (world units). */
 export interface Surface {
   center: Vector3
   normal: Vector3
@@ -76,46 +48,30 @@ export interface Surface {
   height: number
 }
 
-export const BOOKSHELF = { width: 1.8, height: 3, depth: 0.5 }
-/** Bookshelf origin (bottom centre), standing against the left wall, facing +x. */
-// Stands 8 cm off the wall so it clears the panelling and chair rail behind it.
-export const BOOKSHELF_POSITION = new Vector3(LEFT_WALL_X + BOOKSHELF.depth / 2 + 0.08, 0, -2.2)
-export const BOOKSHELF_FRONT: Surface = {
-  center: new Vector3(BOOKSHELF_POSITION.x + BOOKSHELF.depth / 2, BOOKSHELF.height / 2, BOOKSHELF_POSITION.z),
-  normal: new Vector3(1, 0, 0),
-  width: BOOKSHELF.width,
-  height: BOOKSHELF.height,
+const TOWARDS_GLASS = new Vector3(0, 0, 1)
+
+/** A surface facing the glass, from case-local centimetres. */
+function facingGlass(x: number, y: number, z: number, width: number, height: number): Surface {
+  return {
+    center: new Vector3(...inside(x, y, z)),
+    normal: TOWARDS_GLASS,
+    width: width * INSIDE_SCALE,
+    height: height * INSIDE_SCALE,
+  }
 }
 
-/** Cork board on the back wall. `px` is the HTML resolution (same aspect ratio). */
-export const PROJECTS_BOARD: Surface & { px: { width: number; height: number } } = {
-  center: new Vector3(-1.5, 2.6, BACK_WALL_Z + 0.06),
-  normal: new Vector3(0, 0, 1),
-  width: 2.6,
-  height: 1.65,
-  px: { width: 1560, height: 990 },
-}
-
-/** Framed achievements certificate above the desk. */
-export const ACHIEVEMENTS_FRAME: Surface & { px: { width: number; height: number } } = {
-  center: new Vector3(1.55, 2.85, BACK_WALL_Z + 0.06),
-  normal: new Vector3(0, 0, 1),
-  width: 1.3,
-  height: 0.95,
-  px: { width: 1040, height: 760 },
-}
-
-/** The door's front face, for the camera to frame. */
-export const DOOR_FRONT: Surface = {
-  center: new Vector3(DOOR.position.x + 0.05, DOOR.height / 2, DOOR.position.z),
-  normal: new Vector3(1, 0, 0),
-  width: DOOR.width,
-  height: DOOR.height,
-}
-
-/** World-space centre and facing direction of the laptop display. */
-export function getLaptopScreen() {
-  const center = SCREEN_LOCAL.clone().applyEuler(LID_ROTATION).add(HINGE_OFFSET).add(LAPTOP_POSITION)
-  const normal = new Vector3(0, 0, 1).applyEuler(LID_ROTATION)
-  return { center, normal }
-}
+export const PROJECTS_SURFACE = facingGlass(GPU_SCREEN.x, GPU_SCREEN.y, GPU.front, GPU_SCREEN.width, GPU_SCREEN.height)
+export const SYSTEM_SURFACE = facingGlass(SYSTEM_SCREEN.x, SYSTEM_SCREEN.y, SCREEN_Z + 1.1, SYSTEM_SCREEN.width, SYSTEM_SCREEN.height)
+export const ACHIEVEMENTS_SURFACE = facingGlass(
+  SENSOR_SCREEN.x,
+  SENSOR_SCREEN.y,
+  SCREEN_Z + 1.1,
+  SENSOR_SCREEN.width,
+  SENSOR_SCREEN.height,
+)
+/** The RAM, framed around where a pulled-out stick is held. */
+export const MEMORY_SURFACE = facingGlass(PULLED_STICK.x, PULLED_STICK.y - 0.5, PULLED_STICK.z, 17, 10)
+/** The front of the shroud: the cat on top and the pick sticker below her. */
+export const CAT_SURFACE = facingGlass((CAT.x + PICK.x) / 2, 10.5, CASE_IN.glass - 2, 27, 16)
+/** The rear exhaust fan (the way out). */
+export const EXIT_FAN = new Vector3(...inside(CASE_IN.rear + WALL + 1.3, REAR_FAN.y, REAR_FAN.z))

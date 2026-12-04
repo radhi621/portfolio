@@ -3,63 +3,65 @@ import { CanvasTexture, Vector3 } from 'three'
 import { ScreenAnchor } from '../ScreenAnchor'
 import { SHADOW_MAP_SIZE } from '../../device'
 import { doorHintRef } from '../../ui/anchors'
-import { FloppyDoor } from './FloppyDoor'
-import { GiantMouse } from './GiantMouse'
-import { CASE, DOORWAY, PRINTER, SCREEN_CENTER } from './houseLayout'
-import { KeyboardPorch } from './KeyboardPorch'
+import { RgbDriver } from '../pc/rgb'
+import { CASE_IN } from '../pc/caseLayout'
+import { BASE_Y, CM, MONITOR, PRINTER, SCREEN_CENTER, TOWER, USB_PORT, fromCase } from './deskLayout'
+import { Monitor } from './Monitor'
+import { DeskMat, Keyboard, Mouse } from './Peripherals'
 import { Printer } from './Printer'
-import { RetroHouse } from './RetroHouse'
+import { Tower } from './Tower'
 
-// The first thing visitors see: the retro-computer house, standing on the
-// desk in a sunny bedroom (scene/bedroom): soft daylight filling the room, a
-// key light from the front, and sunshine from the window behind. Clicking the
-// floppy-disk door goes inside.
+// The first thing visitors see: a modern PC setup at real size on the desk
+// of a sunny bedroom (scene/bedroom): a mid-tower with a glass side, a 27"
+// monitor, keyboard, mouse and a compact printer. Soft daylight fills the
+// room, a key light comes from the front and sunshine from the window
+// behind. Clicking the BOOT USB stick on top of the tower goes inside.
 
-/** Lowers the house onto the desk top (which sits just below y = -0.2). */
-const BASE_Y = -0.2
-
-
-const DOOR_HINT = new Vector3(DOORWAY.x, BASE_Y + DOORWAY.bottom + DOORWAY.height + 0.35, CASE.depth / 2 + 0.2)
+/** Where the "click the USB stick" bubble points: just above the stick. */
+const USB_HINT = fromCase(USB_PORT.x, CASE_IN.top + 9, USB_PORT.z).add(new Vector3(0, BASE_Y, 0))
 
 export function Exterior() {
   return (
     <group>
+      <RgbDriver />
       <hemisphereLight args={['#fff8ec', '#9a7a5a', 0.85]} />
       <directionalLight
-        position={[8, 12, 9]}
-        intensity={1.2}
+        position={[4, 14, 12]}
+        intensity={1.25}
         color="#fff4e4"
         castShadow
         shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={16}
-        shadow-camera-bottom={-14}
+        shadow-camera-left={-14}
+        shadow-camera-right={16}
+        shadow-camera-top={12}
+        shadow-camera-bottom={-10}
         shadow-camera-far={60}
         shadow-bias={-0.0004}
       />
       {/* Sunshine from the window behind the desk */}
       <directionalLight position={[-6, 20, -14]} intensity={0.6} color="#ffe8c0" />
-      {/* Green spill from the CRT screen */}
+      {/* Faint glow from the monitor onto the desk */}
       <pointLight
-        position={[SCREEN_CENTER.x, BASE_Y + SCREEN_CENTER.y, SCREEN_CENTER.z + 1.5]}
-        intensity={0.8}
-        distance={7}
-        decay={1.5}
-        color="#5dff8f"
+        position={[SCREEN_CENTER.x, BASE_Y + SCREEN_CENTER.y, SCREEN_CENTER.z + 1.2]}
+        intensity={0.5}
+        distance={6}
+        decay={1.6}
+        color="#b9e6ff"
       />
 
       <group position-y={BASE_Y}>
-        <ContactShadow position={[0.4, 0.005, 0.9]} size={[CASE.width + 4.5, CASE.depth + 5]} />
-        <ContactShadow position={[PRINTER.position.x, 0.005, PRINTER.position.z - 0.3]} size={[3.6, 3.4]} />
-        <RetroHouse />
-        <FloppyDoor />
-        <KeyboardPorch />
-        <GiantMouse />
+        <ContactShadow position={[TOWER.x, 0.005, TOWER.z]} size={[TOWER.width * CM + 2, TOWER.depth * CM + 2]} />
+        <ContactShadow position={[MONITOR.x, 0.005, MONITOR.z - 1]} size={[5, 3.4]} />
+        <ContactShadow position={[PRINTER.position.x, 0.005, PRINTER.position.z]} size={[6, 4.6]} />
+        <Tower />
+        <Monitor />
+        <DeskMat />
+        <Keyboard />
+        <Mouse />
         <Printer />
       </group>
 
-      <ScreenAnchor position={DOOR_HINT} target={doorHintRef} />
+      <ScreenAnchor position={USB_HINT} target={doorHintRef} />
     </group>
   )
 }

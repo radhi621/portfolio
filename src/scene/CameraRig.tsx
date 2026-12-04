@@ -3,19 +3,17 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { CameraControls, CameraControlsImpl } from '@react-three/drei'
 import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import {
-  ACHIEVEMENTS_FRAME,
-  BEANBAG_POSITION,
-  BOOKSHELF_FRONT,
-  DOOR,
-  DOOR_FRONT,
-  getLaptopScreen,
-  PROJECTS_BOARD,
+  ACHIEVEMENTS_SURFACE,
+  CAT_SURFACE,
+  CASE_BOX,
+  EXIT_FAN,
+  MEMORY_SURFACE,
+  PROJECTS_SURFACE,
   ROBOT_POSITION,
-  ROOM_SIZE,
-  SCREEN,
+  SYSTEM_SURFACE,
   type Surface,
 } from './layout'
-import { ENTRY_SHOT, EXTERIOR_OVERVIEW } from './house/houseLayout'
+import { BASE_Y, ENTRY_SHOT, EXTERIOR_OVERVIEW, TERMINAL } from './house/deskLayout'
 import { WALL_MARGIN as BEDROOM_MARGIN, WALLS as BEDROOM_WALLS } from './bedroom/bedroomLayout'
 import { useStore, type Focus, type Place } from '../store'
 import { REDUCED_MOTION } from '../device'
@@ -23,50 +21,51 @@ import { REDUCED_MOTION } from '../device'
 const { ACTION } = CameraControlsImpl
 
 // Moves the camera between the overview and each focus point, and between
-// outside (the house) and inside (the room). In an overview the visitor can
-// orbit a little; when focused or flying, input is locked.
+// outside (the desk) and inside (the PC case, explored like a tiny drone). In
+// an overview the visitor can orbit a little; when focused or flying, input
+// is locked.
 
+/** Inside: the whole case interior, seen through the open glass side from a little to the right. */
 const OVERVIEW = {
-  position: new Vector3(8.5, 6.2, 9.5),
-  // Aimed a little forward so the reading corner at the front fits too.
-  target: new Vector3(0.2, 0.9, -0.2),
+  position: new Vector3(3, 6.4, 14.2),
+  target: new Vector3(0, 4.7, 0),
 }
 
-/** Narrow (portrait) screens need the camera further back to see the whole room. */
+/** Narrow (portrait) screens need the camera further back to see everything. */
 function overviewZoom(aspect: number) {
   return Math.max(1, Math.pow(1.3 / aspect, 0.85))
 }
 
-// Keep the camera in front of the room (the open corner).
+// Inside: orbit in front of the open glass side.
 function overviewLimits(aspect: number) {
   const distance = OVERVIEW.position.distanceTo(OVERVIEW.target) * overviewZoom(aspect)
   return {
-    minAzimuthAngle: 0.1,
-    maxAzimuthAngle: 1.45,
-    minPolarAngle: 0.55,
-    maxPolarAngle: 1.4,
-    minDistance: distance * 0.5,
-    maxDistance: distance * 1.25,
-  }
-}
-
-// Outside: orbit around the front and right side of the house.
-function exteriorLimits(aspect: number) {
-  const distance = EXTERIOR_OVERVIEW.position.distanceTo(EXTERIOR_OVERVIEW.target) * overviewZoom(aspect)
-  return {
-    minAzimuthAngle: -0.75,
-    maxAzimuthAngle: 1.2,
-    minPolarAngle: 0.75,
-    maxPolarAngle: 1.45,
-    minDistance: distance * 0.55,
+    minAzimuthAngle: -0.9,
+    maxAzimuthAngle: 0.9,
+    minPolarAngle: 0.7,
+    maxPolarAngle: 1.62,
+    minDistance: distance * 0.45,
     maxDistance: distance * 1.3,
   }
 }
 
-/** Where the camera appears in the room right after coming in: just inside the room's door. */
-const ROOM_ARRIVAL = {
-  position: new Vector3(DOOR.position.x + 1.3, 1.7, DOOR.position.z + 0.2),
-  target: new Vector3(0.5, 1.2, -0.5),
+// Outside: orbit around the front and the glass side of the setup.
+function exteriorLimits(aspect: number) {
+  const distance = EXTERIOR_OVERVIEW.position.distanceTo(EXTERIOR_OVERVIEW.target) * overviewZoom(aspect)
+  return {
+    minAzimuthAngle: -1.15,
+    maxAzimuthAngle: 0.65,
+    minPolarAngle: 0.75,
+    maxPolarAngle: 1.45,
+    minDistance: distance * 0.5,
+    maxDistance: distance * 1.3,
+  }
+}
+
+/** Right after booting in: just inside the glass, then the camera pulls back to the overview. */
+const CASE_ARRIVAL = {
+  position: new Vector3(0.4, 5.2, 2.4),
+  target: new Vector3(-0.4, 5, -2),
 }
 
 const NO_LIMITS = {
@@ -81,13 +80,11 @@ const NO_LIMITS = {
 const UP = new Vector3(0, 1, 0)
 
 // Hard bounds for the camera, checked every frame as a backstop to the orbit
-// limits: never below the ground and never behind the walls: inside, the
-// room's back wall (z = -5) and left wall (x = -5); outside, the bedroom's.
-// Every shot in getShot() is inside these.
+// limits: never below the floor, and never behind the walls: inside, the
+// motherboard tray; outside, the bedroom's back and left walls. Every shot in
+// getShot() is inside these.
 const MIN_CAMERA_Y = 0.2
-const WALL_MARGIN = 0.3
-const MIN_CAMERA_X = -ROOM_SIZE / 2 + WALL_MARGIN
-const MIN_CAMERA_Z = -ROOM_SIZE / 2 + WALL_MARGIN
+const TRAY_MARGIN = 0.3
 const cameraEnd = new Vector3()
 
 /** Distance at which a `width` x `height` area fills the view. */
@@ -117,9 +114,18 @@ function frameSurface(
   return { position, target }
 }
 
+/** The terminal window on the monitor outside, in world space. */
+const TERMINAL_SURFACE: Surface = {
+  center: TERMINAL.center.clone().add(new Vector3(0, BASE_Y, 0)),
+  normal: new Vector3(0, 0, 1),
+  width: TERMINAL.width,
+  height: TERMINAL.height,
+}
+
 function getShot(focus: Focus, camera: PerspectiveCamera, touring: boolean, place: Place, entering: boolean) {
   if (place === 'outside') {
     if (entering) return ENTRY_SHOT
+    if (focus === 'monitor') return frameSurface(camera, TERMINAL_SURFACE, TERMINAL.width * 1.12, TERMINAL.height * 1.12)
     const offset = EXTERIOR_OVERVIEW.position
       .clone()
       .sub(EXTERIOR_OVERVIEW.target)
@@ -133,53 +139,40 @@ function getShot(focus: Focus, camera: PerspectiveCamera, touring: boolean, plac
 
   switch (focus) {
     case 'robot': {
-      // Slightly to the side and low, so the dialogue box doesn't cover the robot.
-      const target = ROBOT_POSITION.clone().add(new Vector3(0, 0.6, 0))
-      const position = ROBOT_POSITION.clone().add(new Vector3(1.6, 1.8, 4.9))
+      // From the front-right and a little above, so the dialogue box doesn't cover Bolt.
+      const target = ROBOT_POSITION.clone().add(new Vector3(0, 0.45, 0))
+      const position = ROBOT_POSITION.clone().add(new Vector3(0.9, 1.3, 3.6))
       return { position, target }
     }
-    case 'laptop': {
-      const { center, normal } = getLaptopScreen()
-      const screen = { center, normal, width: SCREEN.width, height: SCREEN.height }
-      return frameSurface(camera, screen, SCREEN.width * 1.12, SCREEN.height * 1.12, undefined, tourSpace)
-    }
-    case 'bookshelf': {
-      const s = BOOKSHELF_FRONT
+    case 'laptop':
+      return frameSurface(camera, SYSTEM_SURFACE, SYSTEM_SURFACE.width * 1.12, SYSTEM_SURFACE.height * 1.12, undefined, tourSpace)
+    case 'memory': {
+      const s = MEMORY_SURFACE
       // Landscape: leave space for the skills panel on the right (hidden during the tour).
       if (landscape && !touring) {
-        const right = s.normal.clone().negate().cross(UP)
-        return frameSurface(camera, s, s.width * 2.3, s.height * 1.1, right.multiplyScalar(s.width * 0.6))
+        const right = UP.clone().cross(s.normal)
+        return frameSurface(camera, s, s.width * 1.6, s.height * 1.1, right.multiplyScalar(s.width * 0.32))
       }
-      if (landscape) return frameSurface(camera, s, s.width * 1.15, s.height * 1.1, undefined, tourSpace)
-      // Portrait: shelf in the top ~70% of the view. Don't back up further than
-      // this or the desk chair ends up between the camera and the shelf.
-      return frameSurface(camera, s, s.width * 1.15, s.height * 1.45, new Vector3(0, -s.height * 0.19, 0))
+      return frameSurface(camera, s, s.width * 1.1, s.height * 1.3, undefined, tourSpace)
     }
     case 'projects':
-      return frameSurface(
-        camera,
-        PROJECTS_BOARD,
-        PROJECTS_BOARD.width * 1.1,
-        PROJECTS_BOARD.height * 1.1,
-        undefined,
-        tourSpace,
-      )
+      return frameSurface(camera, PROJECTS_SURFACE, PROJECTS_SURFACE.width * 1.1, PROJECTS_SURFACE.height * 1.1, undefined, tourSpace)
     case 'achievements':
       return frameSurface(
         camera,
-        ACHIEVEMENTS_FRAME,
-        ACHIEVEMENTS_FRAME.width * 1.15,
-        ACHIEVEMENTS_FRAME.height * 1.15,
+        ACHIEVEMENTS_SURFACE,
+        ACHIEVEMENTS_SURFACE.width * 1.15,
+        ACHIEVEMENTS_SURFACE.height * 1.15,
         undefined,
         tourSpace,
       )
-    case 'door':
-      return frameSurface(camera, DOOR_FRONT, DOOR_FRONT.width * 1.8, DOOR_FRONT.height * 1.15, undefined, tourSpace)
-    case 'corner': {
-      // Looking down at the beanbag, cat and guitar from the open front-right side.
-      const target = BEANBAG_POSITION.clone().add(new Vector3(0.3, touring ? 0.1 : 0.6, 0.3))
-      const offset = new Vector3(2.4, 2.4, 3.4).multiplyScalar(Math.max(1, 1.25 / camera.aspect))
-      return { position: target.clone().add(offset), target }
+    case 'cat':
+      return frameSurface(camera, CAT_SURFACE, CAT_SURFACE.width * 1.1, CAT_SURFACE.height * 1.1, undefined, tourSpace)
+    case 'exit': {
+      // At an angle from the front-left, since the fan sits on the rear wall.
+      const target = EXIT_FAN.clone()
+      const position = EXIT_FAN.clone().add(new Vector3(2.8, 0.5, 3.4 + (touring ? 1.2 : 0)))
+      return { position, target }
     }
     default: {
       const offset = OVERVIEW.position.clone().sub(OVERVIEW.target).multiplyScalar(overviewZoom(camera.aspect))
@@ -215,7 +208,7 @@ export function CameraRig() {
     // new side first, then fly to the overview from there.
     if (lastPlace.current !== place) {
       lastPlace.current = place
-      const from = place === 'inside' ? ROOM_ARRIVAL : ENTRY_SHOT
+      const from = place === 'inside' ? CASE_ARRIVAL : ENTRY_SHOT
       const p = from.position
       const t = from.target
       c.setLookAt(p.x, p.y, p.z, t.x, t.y, t.z, false)
@@ -228,7 +221,7 @@ export function CameraRig() {
         c.enabled = true
       }
     })
-    // Re-run on resize so the laptop shot keeps fitting the screen.
+    // Re-run on resize so the screen shots keep fitting.
   }, [focus, touring, place, entering, camera, size.width, size.height])
 
   // Backstop: if the camera is ever headed outside the safe bounds, pull its
@@ -238,8 +231,8 @@ export function CameraRig() {
     if (!c) return
     const end = c.getPosition(cameraEnd, true)
     const inside = useStore.getState().place === 'inside'
-    const minX = inside ? MIN_CAMERA_X : BEDROOM_WALLS.left + BEDROOM_MARGIN
-    const minZ = inside ? MIN_CAMERA_Z : BEDROOM_WALLS.back + BEDROOM_MARGIN
+    const minX = inside ? -Infinity : BEDROOM_WALLS.left + BEDROOM_MARGIN
+    const minZ = inside ? CASE_BOX.minZ + TRAY_MARGIN : BEDROOM_WALLS.back + BEDROOM_MARGIN
     const x = Math.max(end.x, minX)
     const y = Math.max(end.y, MIN_CAMERA_Y)
     const z = Math.max(end.z, minZ)
@@ -252,7 +245,7 @@ export function CameraRig() {
       makeDefault
       // Quick, short moves for visitors who asked for less motion.
       smoothTime={REDUCED_MOTION ? 0.12 : 0.6}
-      // No panning, so visitors can't drag the room off screen.
+      // No panning, so visitors can't drag the scene off screen.
       mouseButtons={{ left: ACTION.ROTATE, middle: ACTION.NONE, right: ACTION.NONE, wheel: ACTION.DOLLY }}
       touches={{ one: ACTION.TOUCH_ROTATE, two: ACTION.TOUCH_DOLLY, three: ACTION.NONE }}
     />

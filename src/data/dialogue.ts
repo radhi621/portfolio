@@ -29,7 +29,7 @@ const firstName = profile.name.split(' ')[0]
 const mainMenu: DialogueOption[] = [
   { label: 'Give me the tour!', action: { type: 'tour' } },
   { label: `Who is ${firstName}?`, next: 'about' },
-  { label: 'Skills', action: { type: 'focus', spot: 'bookshelf' } },
+  { label: 'Skills', action: { type: 'focus', spot: 'memory' } },
   { label: 'Projects', action: { type: 'focus', spot: 'projects' } },
   { label: 'Show me the CV', action: { type: 'laptop', page: 'cv' } },
   { label: 'Visit GitHub', action: { type: 'laptop', page: 'github' } },
@@ -60,18 +60,18 @@ export const dialogue: Record<string, DialogueNode> = {
     ],
   },
   skills: {
-    text: `Top skills: ${profile.skills.map((s) => s.name).join(', ')}. Each RAM stick in the rack is one of them!`,
+    text: `Top skills: ${profile.skills.map((s) => s.name).join(', ')}. Each RAM stick holds one kind, and its chips are the skills!`,
     options: [
-      { label: 'Show me the memory rack', action: { type: 'focus', spot: 'bookshelf' } },
+      { label: 'Show me the RAM', action: { type: 'focus', spot: 'memory' } },
       { label: 'Back', next: 'menu' },
     ],
   },
   funfact: {
-    text: `${profile.funFacts[0]} Psst — pet the cat on the battery for more!`,
+    text: `${profile.funFacts[0]} Psst — pet the cat on the PSU shroud for more!`,
     options: [{ label: 'Back to the menu', next: 'menu' }],
   },
   robot: {
-    text: "I'm a few hundred lines of code and a lot of enthusiasm. I don't use an AI model — every answer was written in advance, so I never make things up!",
+    text: "I'm a few hundred lines of code and a lot of enthusiasm. I live in the cooler's pump screen, so I'm always the coolest one here. I don't use an AI model — every answer was written in advance, so I never make things up!",
     options: [{ label: 'Nice! Back to the menu', next: 'menu' }],
   },
 }

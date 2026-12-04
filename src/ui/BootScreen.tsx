@@ -9,8 +9,8 @@ import { useStore } from '../store'
 
 const LINES = [
   `BIOS v1.0  (c) ${profile.name}`,
-  'Memory test ........ 640K OK',
-  'Detecting drives ... A: floppy',
+  'Memory test ........ 32768 MB OK',
+  'Detecting drives ... USB: BOOT (sdb1)',
   'Loading PORTFOLIO.EXE',
 ]
 /** Never flash by too quickly, even when everything is cached. */

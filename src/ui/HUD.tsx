@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useStore } from '../store'
 import { profile } from '../data/profile'
-import { catBubbleRef, doorHintRef, robotHintRef } from './anchors'
+import { catBubbleRef, doorHintRef } from './anchors'
 import { KeyboardNav } from './KeyboardNav'
 
 const CAT_BUBBLE_MS = 5000
@@ -48,13 +48,13 @@ export function HUD() {
         {/* Icon-only on phones, where the labels wouldn't fit */}
         {overview &&
           (place === 'outside' ? (
-            // Same as clicking the floppy door (also reachable by keyboard).
-            <button onClick={enterHouse} className={BUTTON} title="Go into the room" aria-label="Go inside">
+            // Same as clicking the USB stick (also reachable by keyboard).
+            <button onClick={enterHouse} className={BUTTON} title="Boot from the USB stick and go inside the PC" aria-label="Go inside">
               🚪<span className="ml-1.5 hidden sm:inline">Go inside</span>
             </button>
           ) : (
             <>
-              <button onClick={leaveHouse} className={BUTTON} title="Back to the house" aria-label="Go outside">
+              <button onClick={leaveHouse} className={BUTTON} title="Back out to the desk" aria-label="Go outside">
                 🏠<span className="ml-1.5 hidden sm:inline">Outside</span>
               </button>
               <button onClick={startTour} className={BUTTON} title="Let Bolt show you around" aria-label="Guided tour">
@@ -73,23 +73,12 @@ export function HUD() {
 
       <HoverTooltip />
       <DoorHint />
-      <RobotHint />
       <CatBubble />
     </>
   )
 }
 
-/** First-visit bubble above the robot (positioned by the scene's ScreenAnchor). */
-function RobotHint() {
-  const show = useStore((s) => !s.hasMetRobot && s.focus === 'overview' && s.place === 'inside' && !s.fading)
-  return (
-    <div ref={robotHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
-      {show && <TerminalHint title="BOLT.EXE" text="click me to say hi" />}
-    </div>
-  )
-}
-
-/** Speaker button for the retro sound effects (off until the visitor turns them on). */
+/** Speaker button for the sound effects (off until the visitor turns them on). */
 function SoundToggle() {
   const soundOn = useStore((s) => s.soundOn)
   const toggleSound = useStore((s) => s.toggleSound)
@@ -107,12 +96,12 @@ function SoundToggle() {
   )
 }
 
-/** Bubble above the floppy door outside (positioned by the scene's ScreenAnchor). */
+/** Bubble above the USB stick outside (positioned by the scene's ScreenAnchor). */
 function DoorHint() {
-  const show = useStore((s) => s.place === 'outside' && !s.entering && !s.fading && !s.quickView)
+  const show = useStore((s) => s.place === 'outside' && s.focus === 'overview' && !s.entering && !s.fading && !s.quickView)
   return (
     <div ref={doorHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
-      {show && <TerminalHint title="DRIVE A:" text="click the floppy to come in" />}
+      {show && <TerminalHint title="USB:" text="click the BOOT stick to go inside" />}
     </div>
   )
 }

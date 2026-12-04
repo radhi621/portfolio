@@ -1,118 +1,68 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import {
-  MathUtils,
-  Vector3,
-  type DirectionalLight,
-  type HemisphereLight,
-  type MeshStandardMaterial,
-  type PointLight,
-} from 'three'
-import { FLOOR_LAMP_BULB, getLaptopScreen, LAMP_BULB, PENDANT_BULB, WINDOW } from './layout'
-import { COLORS } from './bedroom/bedroomLayout'
+import { Color, MathUtils, Vector3, type HemisphereLight, type PointLight } from 'three'
+import { inside } from './pc/caseLayout'
+import { rgbColor } from './pc/rgb'
 import { useStore } from '../store'
 import { SHADOW_MAP_SIZE } from '../device'
 
-// All scene lighting. The wall switch controls the pendant (the "room light")
-// and the general brightness; with it off, the desk lamp and floor lamp take
-// over and the screens glow. Every light eases toward its target, so switching
-// fades smoothly. The daylight through the fan doesn't change.
+// Lighting inside the case: a cool key light from the glass side, a soft
+// ambient fill, and coloured light spilling from the RGB parts (front fans,
+// top fans, under the GPU) that follows the RGB cycle. In stealth mode the
+// RGB spill turns white and the ambient lifts a little, for a clean look.
 
-const DAY = { hemi: 0.75, sun: 1.6, desk: 1.5, screen: 0, pendant: 1.6, floor: 0.5 }
-const NIGHT = { hemi: 0.08, sun: 0, desk: 4, screen: 1.2, pendant: 0, floor: 3 }
-/** Bulb glow (emissive intensity) for each lamp, lights on / off. */
-const BULB_ON = { desk: 0.6, pendant: 3, floor: 0.8 }
-const BULB_OFF = { desk: 3, pendant: 0.05, floor: 3 }
-const FADE_SPEED = 5
-
-type Lamp = 'desk' | 'pendant' | 'floor'
-const LAMPS: { id: Lamp; position: Vector3; radius: number; color: string; distance: number }[] = [
-  { id: 'desk', position: LAMP_BULB, radius: 0.045, color: '#ffd8a8', distance: 4 },
-  { id: 'pendant', position: PENDANT_BULB, radius: 0.07, color: '#ffe2b8', distance: 9 },
-  { id: 'floor', position: FLOOR_LAMP_BULB, radius: 0.06, color: '#ffcf96', distance: 5 },
+/** Where the RGB spill comes from, and which part's hue it follows. */
+const SPILLS = [
+  { position: new Vector3(...inside(18, 30, 2)), hue: 0.08 },
+  { position: new Vector3(...inside(0, 40, -2)), hue: 0.38 },
+  { position: new Vector3(...inside(-6, 13, 9)), hue: 0.5 },
 ]
+const SPILL = { rgb: 2.6, stealth: 1.4 }
+const AMBIENT = { rgb: 0.5, stealth: 0.75 }
 
 export function Lights() {
-  const lightsOn = useStore((s) => s.lightsOn)
+  const rgbOn = useStore((s) => s.rgbOn)
   const hemi = useRef<HemisphereLight>(null)
-  const sun = useRef<DirectionalLight>(null)
-  const screen = useRef<PointLight>(null)
-  const lamps = useRef<Partial<Record<Lamp, PointLight | null>>>({})
-  const bulbs = useRef<Partial<Record<Lamp, MeshStandardMaterial | null>>>({})
-
-  // A soft green glow just in front of the computer's screen.
-  const screenGlow = useMemo(() => {
-    const { center, normal } = getLaptopScreen()
-    return center.clone().addScaledVector(normal, 0.35)
-  }, [])
-
-  // Daylight through the fan opening.
-  const windowLight = COLORS.fanLight
+  const spills = useRef<(PointLight | null)[]>([])
+  const color = useMemo(() => new Color(), [])
 
   useFrame((_, delta) => {
-    const t = lightsOn ? DAY : NIGHT
-    const b = lightsOn ? BULB_ON : BULB_OFF
-    const ease = (current: number, target: number) => MathUtils.damp(current, target, FADE_SPEED, delta)
-    if (hemi.current) hemi.current.intensity = ease(hemi.current.intensity, t.hemi)
-    if (sun.current) sun.current.intensity = ease(sun.current.intensity, t.sun)
-    if (screen.current) screen.current.intensity = ease(screen.current.intensity, t.screen)
-    for (const { id } of LAMPS) {
-      const light = lamps.current[id]
-      const bulb = bulbs.current[id]
-      if (light) light.intensity = ease(light.intensity, t[id])
-      if (bulb) bulb.emissiveIntensity = ease(bulb.emissiveIntensity, b[id])
-    }
+    if (hemi.current) hemi.current.intensity = MathUtils.damp(hemi.current.intensity, rgbOn ? AMBIENT.rgb : AMBIENT.stealth, 4, delta)
+    SPILLS.forEach(({ hue }, i) => {
+      const light = spills.current[i]
+      if (!light) return
+      light.color.copy(rgbColor(hue, color, 0.6))
+      light.intensity = MathUtils.damp(light.intensity, rgbOn ? SPILL.rgb : SPILL.stealth, 4, delta)
+    })
   })
 
   return (
     <>
-      <hemisphereLight ref={hemi} args={['#fff4e6', '#3b3f5c', DAY.hemi]} />
+      <hemisphereLight ref={hemi} args={['#dfe8ff', '#0b0d12', AMBIENT.rgb]} />
       <directionalLight
-        ref={sun}
-        position={[6, 9, 5]}
-        intensity={DAY.sun}
+        position={[3, 10, 9]}
+        intensity={1.3}
+        color="#eef3ff"
         castShadow
         shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
-        shadow-camera-left={-7}
-        shadow-camera-right={7}
+        shadow-camera-left={-6}
+        shadow-camera-right={6}
         shadow-camera-top={7}
-        shadow-camera-bottom={-7}
-        shadow-bias={-0.0004}
+        shadow-camera-bottom={-3}
+        shadow-camera-far={30}
+        shadow-bias={-0.0005}
       />
-      <pointLight ref={screen} position={screenGlow} intensity={DAY.screen} distance={2.5} color="#5dff8f" />
-      <pointLight
-        position={[WINDOW.center.x + 1, WINDOW.center.y, WINDOW.center.z]}
-        intensity={windowLight.intensity}
-        distance={6}
-        decay={1.5}
-        color={windowLight.color}
-      />
-
-      {LAMPS.map(({ id, position, radius, color, distance }) => (
-        <group key={id}>
-          <pointLight
-            ref={(l) => {
-              lamps.current[id] = l
-            }}
-            position={position}
-            intensity={DAY[id]}
-            distance={distance}
-            decay={1.5}
-            color={color}
-          />
-          {/* Visible bulb */}
-          <mesh position={position}>
-            <sphereGeometry args={[radius, 16, 16]} />
-            <meshStandardMaterial
-              ref={(m) => {
-                bulbs.current[id] = m
-              }}
-              color="#fff7e0"
-              emissive={color}
-              emissiveIntensity={BULB_ON[id]}
-            />
-          </mesh>
-        </group>
+      {SPILLS.map(({ position }, i) => (
+        <pointLight
+          key={i}
+          ref={(l) => {
+            spills.current[i] = l
+          }}
+          position={position}
+          intensity={SPILL.rgb}
+          distance={6}
+          decay={1.6}
+        />
       ))}
     </>
   )

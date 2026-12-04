@@ -19,42 +19,42 @@ export const tourSteps: TourStep[] = [
   {
     focus: 'robot',
     title: 'Welcome!',
-    text: `Hi, I'm Bolt! Let me show you around inside ${first}'s old computer. Use Next (or the → key) to move on, and Esc to leave anytime.`,
+    text: `Hi, I'm Bolt! Welcome inside ${first}'s PC — I live on the cooler's pump screen. Use Next (or the → key) to move on, and Esc to leave anytime.`,
   },
   {
-    focus: 'bookshelf',
+    focus: 'memory',
     title: 'Skills',
-    text: `Every coloured RAM stick in this rack is one of ${first}'s skills — ${profile.skills.length} of them. After the tour, click a stick to pull it out and read more.`,
+    text: `The RAM! Each stick holds one kind of skill, and its chips are ${first}'s ${profile.skills.length} skills. After the tour, click a stick to pull it out.`,
   },
   {
     focus: 'projects',
     title: 'Projects',
-    text: `This monitor lists ${first}'s projects. Each one links to the code or a live demo.`,
+    text: `The graphics card's display lists ${first}'s projects. Each one links to the code or a live demo.`,
   },
   {
     focus: 'laptop',
     laptopPage: 'cv',
     title: 'CV & links',
-    text: `The computer holds the full CV with a PDF download. The other tabs show a live GitHub profile and ways to get in touch.`,
+    text: `This little system screen holds the full CV with a PDF download. The other tabs show a live GitHub profile and ways to get in touch.`,
   },
   {
     focus: 'achievements',
     title: 'Achievements',
-    text: `A few milestones ${first} is proud of.`,
+    text: `The sensor panel: a few milestones ${first} is proud of.`,
   },
   {
-    focus: 'corner',
+    focus: 'cat',
     title: 'Off the clock',
-    text: `The sound chip corner! Click the guitar for ${first}'s hobbies — and pet the cat on the warm battery, she knows a few fun facts.`,
+    text: `Down on the warm PSU shroud: pet the cat for fun facts, and click the guitar pick for ${first}'s hobbies.`,
   },
   {
-    focus: 'door',
+    focus: 'exit',
     title: 'In a hurry?',
-    text: 'This floppy-disk door leads to Quick View: everything on one plain page. Handy to bookmark or share with your team.',
+    text: 'This exhaust fan blows you out to Quick View: everything on one plain page. Handy to bookmark or share with your team.',
   },
   {
     focus: 'robot',
     title: "That's the tour!",
-    text: 'Explore by clicking anything in the room — and try the light switch by the desk. Want to chat? Just click me.',
+    text: 'Explore by clicking any part — and try the RGB controller on the shroud. Want to chat? Just click me.',
   },
 ]

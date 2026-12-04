@@ -17,7 +17,7 @@ export default function Scene() {
       // near 0.5 (not 0.1) keeps depth precise out to the street, so distant surfaces don't flicker.
       camera={{ position: [16, 12, 18], fov: 40, near: 0.5, far: 1500 }}
       role="img"
-      aria-label="A 3D scene: a house shaped like an old computer, and the room inside it. Use the Jump to menu (press Tab) to visit each part."
+      aria-label="A 3D scene: a modern PC on a desk, and the inside of its case. Use the Jump to menu (press Tab) to visit each part."
     >
       <Suspense fallback={null}>
         <Experience />

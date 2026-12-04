@@ -14,11 +14,17 @@ import {
 import { Clickable } from '../Clickable'
 import { profile } from '../../data/profile'
 import { PRINT_SECONDS, useStore } from '../../store'
-import { BEIGE, BEIGE_DARK, PRINTER } from './houseLayout'
+import { PRINTER } from './deskLayout'
 
-// A dot-matrix printer beside the house. Click it: fan-fold paper feeds out
-// with the CV's header printed on it, the busy light flickers, then the CV PDF
-// downloads (profile.cvPdf) and the page feeds back in.
+const CHASSIS = '#17191d'
+const CHASSIS_TRIM = '#24272d'
+const CHASSIS_DEEP = '#0b0c0f'
+/** The model is built small; this brings it to a compact printer's real size (about 33 × 25 cm). */
+const SCALE = 1.9
+
+// A compact black printer on the desk. Click it: a crisp white page feeds
+// out with the CV's header printed on it, the busy light flickers, then the CV
+// PDF downloads (profile.cvPdf) and the page feeds back in.
 
 const BODY = { width: 2.3, height: 0.72, depth: 1.45 }
 /** Paper: width, full length when printed, and how much sticks out at rest. */
@@ -29,7 +35,7 @@ const SLOT_Z = -0.25
 /** How long the printed page stays out after the download starts. */
 const HOLD_SECONDS = 3
 
-const PANEL_TEXT = new MeshStandardMaterial({ color: '#4b4436' })
+const PANEL_TEXT = new MeshStandardMaterial({ color: '#9aa1ab' })
 PANEL_TEXT.userData.keepEmissive = true
 
 export function Printer() {
@@ -97,7 +103,7 @@ export function Printer() {
   })
 
   return (
-    <group position={PRINTER.position} rotation-y={PRINTER.rotationY}>
+    <group position={PRINTER.position} rotation-y={PRINTER.rotationY} scale={SCALE}>
       <Clickable label="Print my CV (PDF)" onSelect={printCv} disabled={printing}>
         {/* Body */}
         <RoundedBox
@@ -107,23 +113,23 @@ export function Printer() {
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial color={BEIGE} roughness={0.8} />
+          <meshStandardMaterial color={CHASSIS} roughness={0.4} metalness={0.3} />
         </RoundedBox>
-        {/* Smoked cover over the print head */}
+        {/* Glossy smoked lid over the print head */}
         <mesh position={[0, BODY.height + 0.06, 0.12]} castShadow>
           <boxGeometry args={[BODY.width - 0.35, 0.12, 0.55]} />
-          <meshStandardMaterial color="#3a3833" transparent opacity={0.7} roughness={0.2} />
+          <meshStandardMaterial color="#0c0d10" transparent opacity={0.8} roughness={0.08} metalness={0.4} />
         </mesh>
         <group ref={head} position={[0, BODY.height + 0.05, 0.12]}>
           <mesh>
             <boxGeometry args={[0.18, 0.08, 0.2]} />
-            <meshStandardMaterial color="#2a2722" />
+            <meshStandardMaterial color={CHASSIS_DEEP} />
           </mesh>
         </group>
         {/* Platen knob on the side */}
         <mesh position={[BODY.width / 2 + 0.04, BODY.height * 0.7, SLOT_Z]} rotation-z={Math.PI / 2}>
           <cylinderGeometry args={[0.12, 0.12, 0.1, 20]} />
-          <meshStandardMaterial color="#3a3833" />
+          <meshStandardMaterial color={CHASSIS_TRIM} />
         </mesh>
 
         {/* Control panel on the front: label, online and busy lights */}
@@ -150,7 +156,7 @@ export function Printer() {
           </mesh>
           <mesh position={[0.95, 0, 0.02]}>
             <boxGeometry args={[0.14, 0.09, 0.04]} />
-            <meshStandardMaterial color={BEIGE_DARK} />
+            <meshStandardMaterial color={CHASSIS_TRIM} roughness={0.3} metalness={0.5} />
           </mesh>
         </group>
 
@@ -162,7 +168,7 @@ export function Printer() {
         </group>
       </Clickable>
 
-      {/* Stack of blank fan-fold paper behind it */}
+      {/* Stack of blank paper behind it */}
       <mesh position={[0, 0.2, -BODY.depth / 2 - 0.55]} castShadow receiveShadow>
         <boxGeometry args={[PAPER.width, 0.4, 0.9]} />
         <meshStandardMaterial color="#f4f1e6" roughness={0.95} />
@@ -182,7 +188,7 @@ function downloadCv() {
   link.remove()
 }
 
-/** Green-bar fan-fold paper with tractor holes and the CV header printed on it. */
+/** A clean white page with the CV's header, typeset like a modern résumé. */
 function makePaperTexture() {
   const W = 512
   const H = Math.round((W * PAPER.length) / PAPER.width)
@@ -190,48 +196,45 @@ function makePaperTexture() {
   canvas.width = W
   canvas.height = H
   const ctx = canvas.getContext('2d')!
+  const SANS = 'system-ui, "Segoe UI", Helvetica, Arial, sans-serif'
 
-  ctx.fillStyle = '#fbfaf4'
+  ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, W, H)
-  // Pale green bands
-  ctx.fillStyle = '#dff0df'
-  for (let y = 70; y < H; y += 72) ctx.fillRect(36, y, W - 72, 36)
-  // Tractor holes down both edges, and the perforation lines beside them
-  ctx.fillStyle = '#d9d5c7'
-  for (let y = 14; y < H; y += 26) {
-    for (const x of [16, W - 16]) {
-      ctx.beginPath()
-      ctx.arc(x, y, 6, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  }
-  ctx.strokeStyle = '#d9d5c7'
-  ctx.setLineDash([4, 4])
-  for (const x of [32, W - 32]) {
-    ctx.beginPath()
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x, H)
-    ctx.stroke()
-  }
+  // Accent bar across the top
+  ctx.fillStyle = '#16a34a'
+  ctx.fillRect(0, 0, W, 14)
 
-  // Printed text, a bit grainy like a dot-matrix head.
-  const lines = [
-    '** CURRICULUM VITAE **',
-    '',
-    profile.name.toUpperCase(),
-    profile.role,
-    profile.location,
-    '',
-    ...profile.experience.slice(0, 3).map((job) => `- ${job.title}, ${job.company}`),
-    '',
-    'Full PDF downloading...',
-  ]
-  ctx.fillStyle = '#26262b'
   ctx.textBaseline = 'top'
-  lines.forEach((line, i) => {
-    ctx.font = i === 0 || i === 2 ? 'bold 26px "Courier New", monospace' : '21px "Courier New", monospace'
-    ctx.fillText(line, 52, 60 + i * 36, W - 104)
+  ctx.fillStyle = '#111827'
+  ctx.font = `bold 34px ${SANS}`
+  ctx.fillText(profile.name, 44, 54, W - 88)
+  ctx.fillStyle = '#16a34a'
+  ctx.font = `600 20px ${SANS}`
+  ctx.fillText(profile.role, 44, 100, W - 88)
+  ctx.fillStyle = '#6b7280'
+  ctx.font = `17px ${SANS}`
+  ctx.fillText(profile.location, 44, 130, W - 88)
+
+  ctx.fillStyle = '#e5e7eb'
+  ctx.fillRect(44, 170, W - 88, 2)
+  ctx.fillStyle = '#111827'
+  ctx.font = `bold 16px ${SANS}`
+  ctx.fillText('EXPERIENCE', 44, 190)
+  ctx.font = `17px ${SANS}`
+  profile.experience.slice(0, 3).forEach((job, i) => {
+    ctx.fillStyle = '#111827'
+    ctx.fillText(job.title, 44, 222 + i * 58, W - 88)
+    ctx.fillStyle = '#6b7280'
+    ctx.fillText(job.company, 44, 244 + i * 58, W - 88)
   })
+
+  // Grey placeholder lines for the rest of the page
+  ctx.fillStyle = '#eceef1'
+  for (let y = 420; y < H - 80; y += 26) ctx.fillRect(44, y, (W - 88) * (0.6 + ((y * 7) % 40) / 100), 9)
+
+  ctx.fillStyle = '#9ca3af'
+  ctx.font = `italic 15px ${SANS}`
+  ctx.fillText('Full PDF downloading...', 44, H - 50)
 
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace

@@ -30,7 +30,8 @@ export function KeyboardNav() {
   const items: Item[] =
     s.place === 'outside'
       ? [
-          { label: 'Go inside (open the floppy door)', run: s.enterHouse },
+          { label: 'Go inside (boot from the USB stick)', run: s.enterHouse },
+          { label: 'Read the monitor', run: s.focusMonitor },
           { label: 'Print my CV (PDF)', run: s.printCv },
           { label: 'Quick view (everything on one page)', run: s.openQuickView },
           { label: s.soundOn ? 'Turn sound off' : 'Turn sound on', run: s.toggleSound },
@@ -38,13 +39,13 @@ export function KeyboardNav() {
       : [
           { label: 'Talk to Bolt', run: s.talkToRobot },
           { label: 'Guided tour', run: s.startTour },
-          { label: 'Skills (memory rack)', run: () => s.focusOn('bookshelf') },
-          { label: 'Projects', run: () => s.focusOn('projects') },
-          { label: 'CV, GitHub and links (computer)', run: () => s.openLaptop() },
-          { label: 'Achievements', run: () => s.focusOn('achievements') },
+          { label: 'Skills (RAM)', run: () => s.focusOn('memory') },
+          { label: 'Projects (GPU display)', run: () => s.focusOn('projects') },
+          { label: 'CV, GitHub and links (system screen)', run: () => s.openLaptop() },
+          { label: 'Achievements (sensor panel)', run: () => s.focusOn('achievements') },
           { label: 'Hobbies', run: () => s.setInfoCard('hobbies') },
           { label: 'Pet the cat', run: s.petCat },
-          { label: s.lightsOn ? 'Turn the lights off' : 'Turn the lights on', run: s.toggleLights },
+          { label: s.rgbOn ? 'RGB: stealth white' : 'RGB: rainbow', run: s.toggleRgb },
           { label: 'Go back outside', run: s.leaveHouse },
           { label: 'Quick view (everything on one page)', run: s.openQuickView },
           { label: s.soundOn ? 'Turn sound off' : 'Turn sound on', run: s.toggleSound },
