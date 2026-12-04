@@ -105,10 +105,11 @@ function SoundToggle() {
 /** Bubble above the USB stick outside (positioned by the scene's ScreenAnchor). */
 function DoorHint() {
   const show = useStore((s) => s.place === 'outside' && s.focus === 'overview' && !s.entering && !s.fading && !s.quickView)
+  const enterHouse = useStore((s) => s.enterHouse)
   return (
     <div ref={doorHintRef} className="pointer-events-none fixed top-0 left-0" style={{ visibility: 'hidden' }}>
       {show && (
-        <Hint>
+        <Hint onClick={enterHouse}>
           <span className="ui-strong font-medium">Click the BOOT stick</span>
           <span className="ui-muted">to go inside</span>
         </Hint>
@@ -117,18 +118,25 @@ function DoorHint() {
   )
 }
 
-/** A floating glass pill with a pulsing dot, pointing down at something in the scene. */
-function Hint({ children }: { children: ReactNode }) {
+/**
+ * A floating glass pill with a pulsing dot, pointing down at something in the
+ * scene. Tapping the pill does the same as clicking the thing (handy on phones,
+ * where the thing itself is small).
+ */
+function Hint({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
     <div className="ui-float relative mb-3 flex flex-col items-center">
-      <div className="ui-panel flex items-center gap-2.5 rounded-full py-2 pr-4 pl-3 text-sm whitespace-nowrap">
+      <button
+        onClick={onClick}
+        className="ui-panel pointer-events-auto flex cursor-pointer items-center gap-2.5 rounded-full py-2 pr-4 pl-3 text-sm whitespace-nowrap transition-colors hover:bg-[rgb(30_33_40/0.85)]"
+      >
         <span className="relative flex h-2.5 w-2.5" aria-hidden>
           <span className="ui-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-70" />
           <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
         </span>
         <Icon name="pointer" className="h-4 w-4 text-[var(--accent)]" />
         {children}
-      </div>
+      </button>
       <Pointer />
     </div>
   )

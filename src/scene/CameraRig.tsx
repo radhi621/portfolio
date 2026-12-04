@@ -31,14 +31,32 @@ const OVERVIEW = {
   target: new Vector3(0, 4.7, 0),
 }
 
-/** Narrow (portrait) screens need the camera further back to see everything. */
-function overviewZoom(aspect: number) {
-  return Math.max(1, Math.pow(1.3 / aspect, 0.85))
+/**
+ * What each overview must fit across the view, in world units. On wide screens
+ * the overview's own distance is enough; on narrow (portrait) screens the
+ * camera backs up just far enough for this width, and no further, so phones
+ * see things as big as possible.
+ */
+const FIT = { inside: { width: 10, height: 10.4 }, outside: { width: 13, height: 7 } }
+
+/** Outside on portrait screens: a little more from the front, centred on the monitor and the tower. */
+const EXTERIOR_PORTRAIT = {
+  position: new Vector3(-2.5, 9.5, 19.5),
+  target: new Vector3(3.9, 3.0, 0.6),
+}
+
+function overviewShot(place: Place, camera: PerspectiveCamera) {
+  const portrait = camera.aspect < 1
+  const base = place === 'inside' ? OVERVIEW : portrait ? EXTERIOR_PORTRAIT : EXTERIOR_OVERVIEW
+  const fit = FIT[place]
+  const direction = base.position.clone().sub(base.target).normalize()
+  const distance = Math.max(base.position.distanceTo(base.target), fitDistance(camera, fit.width, fit.height))
+  return { position: base.target.clone().addScaledVector(direction, distance), target: base.target, distance }
 }
 
 // Inside: orbit in front of the open glass side.
-function overviewLimits(aspect: number) {
-  const distance = OVERVIEW.position.distanceTo(OVERVIEW.target) * overviewZoom(aspect)
+function overviewLimits(camera: PerspectiveCamera) {
+  const { distance } = overviewShot('inside', camera)
   return {
     minAzimuthAngle: -0.9,
     maxAzimuthAngle: 0.9,
@@ -50,8 +68,8 @@ function overviewLimits(aspect: number) {
 }
 
 // Outside: orbit around the front and the glass side of the setup.
-function exteriorLimits(aspect: number) {
-  const distance = EXTERIOR_OVERVIEW.position.distanceTo(EXTERIOR_OVERVIEW.target) * overviewZoom(aspect)
+function exteriorLimits(camera: PerspectiveCamera) {
+  const { distance } = overviewShot('outside', camera)
   return {
     minAzimuthAngle: -1.15,
     maxAzimuthAngle: 0.65,
@@ -125,17 +143,17 @@ const TERMINAL_SURFACE: Surface = {
 function getShot(focus: Focus, camera: PerspectiveCamera, touring: boolean, place: Place, entering: boolean) {
   if (place === 'outside') {
     if (entering) return ENTRY_SHOT
-    if (focus === 'monitor') return frameSurface(camera, TERMINAL_SURFACE, TERMINAL.width * 1.12, TERMINAL.height * 1.12)
-    const offset = EXTERIOR_OVERVIEW.position
-      .clone()
-      .sub(EXTERIOR_OVERVIEW.target)
-      .multiplyScalar(overviewZoom(camera.aspect))
-    return { position: EXTERIOR_OVERVIEW.target.clone().add(offset), target: EXTERIOR_OVERVIEW.target }
+    // On portrait screens, leave the bottom free for the on-screen keyboard.
+    if (focus === 'monitor')
+      return frameSurface(camera, TERMINAL_SURFACE, TERMINAL.width * 1.06, TERMINAL.height * 1.06, undefined, camera.aspect < 1 ? 0.45 : 0)
+    return overviewShot('outside', camera)
   }
 
   const landscape = camera.aspect >= 1
   // During the tour the narration panel covers the bottom of the screen.
   const tourSpace = touring ? (landscape ? 0.3 : 0.38) : 0
+  // On portrait screens the screens open a reading sheet over the bottom (see ReaderSheet).
+  const sheetSpace = !landscape && !touring ? 0.6 : tourSpace
 
   switch (focus) {
     case 'robot': {
@@ -145,7 +163,7 @@ function getShot(focus: Focus, camera: PerspectiveCamera, touring: boolean, plac
       return { position, target }
     }
     case 'laptop':
-      return frameSurface(camera, SYSTEM_SURFACE, SYSTEM_SURFACE.width * 1.12, SYSTEM_SURFACE.height * 1.12, undefined, tourSpace)
+      return frameSurface(camera, SYSTEM_SURFACE, SYSTEM_SURFACE.width * 1.12, SYSTEM_SURFACE.height * 1.12, undefined, sheetSpace)
     case 'memory': {
       const s = MEMORY_SURFACE
       // Landscape: leave space for the skills panel on the right (hidden during the tour).
@@ -153,10 +171,11 @@ function getShot(focus: Focus, camera: PerspectiveCamera, touring: boolean, plac
         const right = UP.clone().cross(s.normal)
         return frameSurface(camera, s, s.width * 1.6, s.height * 1.1, right.multiplyScalar(s.width * 0.32))
       }
-      return frameSurface(camera, s, s.width * 1.1, s.height * 1.3, undefined, tourSpace)
+      // Portrait: the skills panel covers the bottom third.
+      return frameSurface(camera, s, s.width * 1.1, s.height * 1.3, undefined, touring ? tourSpace : 0.35)
     }
     case 'projects':
-      return frameSurface(camera, PROJECTS_SURFACE, PROJECTS_SURFACE.width * 1.1, PROJECTS_SURFACE.height * 1.1, undefined, tourSpace)
+      return frameSurface(camera, PROJECTS_SURFACE, PROJECTS_SURFACE.width * 1.1, PROJECTS_SURFACE.height * 1.1, undefined, sheetSpace)
     case 'achievements':
       return frameSurface(
         camera,
@@ -164,7 +183,7 @@ function getShot(focus: Focus, camera: PerspectiveCamera, touring: boolean, plac
         ACHIEVEMENTS_SURFACE.width * 1.15,
         ACHIEVEMENTS_SURFACE.height * 1.15,
         undefined,
-        tourSpace,
+        sheetSpace,
       )
     case 'cat':
       return frameSurface(camera, CAT_SURFACE, CAT_SURFACE.width * 1.1, CAT_SURFACE.height * 1.1, undefined, tourSpace)
@@ -174,10 +193,8 @@ function getShot(focus: Focus, camera: PerspectiveCamera, touring: boolean, plac
       const position = EXIT_FAN.clone().add(new Vector3(2.8, 0.5, 3.4 + (touring ? 1.2 : 0)))
       return { position, target }
     }
-    default: {
-      const offset = OVERVIEW.position.clone().sub(OVERVIEW.target).multiplyScalar(overviewZoom(camera.aspect))
-      return { position: OVERVIEW.target.clone().add(offset), target: OVERVIEW.target }
-    }
+    default:
+      return overviewShot('inside', camera)
   }
 }
 
@@ -217,7 +234,7 @@ export function CameraRig() {
     c.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, true).then(() => {
       // Only restore limits if no newer move started in the meantime.
       if (id === move.current && focus === 'overview' && !entering) {
-        Object.assign(c, place === 'outside' ? exteriorLimits(camera.aspect) : overviewLimits(camera.aspect))
+        Object.assign(c, place === 'outside' ? exteriorLimits(camera) : overviewLimits(camera))
         c.enabled = true
       }
     })

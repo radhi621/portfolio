@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useStore, type LaptopPage } from '../store'
 import { profile } from '../data/profile'
 import { HomePage } from './pages/HomePage'
 import { CVPage } from './pages/CVPage'
 import { GitHubPage } from './pages/GitHubPage'
 import { LinksPage } from './pages/LinksPage'
+import { useTouchScroll } from './useTouchScroll'
 
 // A tiny fake retro browser rendered as real HTML on the computer's screen.
 // Rendered at 1280x800 CSS px and scaled into the 3D screen.
@@ -23,11 +24,19 @@ const URLS: Record<LaptopPage, string> = {
   links: 'portfolio://links',
 }
 
-export function LaptopScreen({ interactive }: { interactive: boolean }) {
+/**
+ * Always shows the browser with its tabs. Until the camera is on the screen,
+ * the HTML ignores the pointer (SurfaceHtml), so a click on it zooms in.
+ */
+export function LaptopScreen() {
   const page = useStore((s) => s.laptopPage)
   const setPage = useStore((s) => s.setLaptopPage)
+  return <Browser page={page} setPage={setPage} />
+}
 
-  if (!interactive) return <LockScreen />
+function Browser({ page, setPage }: { page: LaptopPage; setPage: (page: LaptopPage) => void }) {
+  const scroller = useRef<HTMLDivElement>(null)
+  useTouchScroll(scroller)
 
   const pages: Record<LaptopPage, ReactNode> = {
     home: <HomePage />,
@@ -66,19 +75,9 @@ export function LaptopScreen({ interactive }: { interactive: boolean }) {
         </div>
       </div>
       {/* Page */}
-      <div className="laptop-scroll flex-1 overflow-y-auto bg-[#faf6ea]">{pages[page]}</div>
-    </div>
-  )
-}
-
-/** Shown while nobody is using the computer: a green terminal. */
-function LockScreen() {
-  return (
-    <div className="crt relative flex h-full w-full flex-col justify-center bg-[#06140c] px-20 font-mono text-[#6dff9e]">
-      <div className="text-4xl opacity-70">C:\&gt; whoami</div>
-      <div className="mt-6 text-[96px] leading-tight font-bold">{profile.name}</div>
-      <div className="mt-2 text-5xl">{profile.role}</div>
-      <div className="mt-14 text-4xl">&gt; click to open_</div>
+      <div ref={scroller} className="laptop-scroll flex-1 overflow-y-auto overscroll-contain bg-[#faf6ea]">
+        {pages[page]}
+      </div>
     </div>
   )
 }

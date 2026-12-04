@@ -4,6 +4,7 @@ import { BootScreen } from './ui/BootScreen'
 import { DialogueBox } from './ui/DialogueBox'
 import { SkillsPanel } from './ui/SkillsPanel'
 import { TerminalInput } from './ui/TerminalInput'
+import { ReaderSheet } from './ui/ReaderSheet'
 import { InfoCard } from './ui/InfoCard'
 import { QuickView } from './ui/QuickView'
 import { SkyBackdrop } from './ui/SkyBackdrop'
@@ -44,6 +45,7 @@ export default function App() {
       <TourPanel />
       <SkillsPanel />
       <TerminalInput />
+      <ReaderSheet />
       <InfoCard />
       <Fade />
       <BootScreen />

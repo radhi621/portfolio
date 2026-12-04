@@ -31,7 +31,7 @@ export function SystemScreen({ live }: { live: boolean }) {
           interactive={interactive}
           position={[SYSTEM_SCREEN.x, SYSTEM_SCREEN.y, SCREEN_Z + HOUSING.depth + 0.02]}
         >
-          <LaptopScreen interactive={interactive} />
+          <LaptopScreen />
         </SurfaceHtml>
       )}
     />

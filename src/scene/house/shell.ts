@@ -88,6 +88,8 @@ export const shell = {
   history: [] as string[],
   /** Position while browsing history with the arrow keys (history.length = not browsing). */
   historyIndex: 0,
+  /** How many rows the view is scrolled up from the newest line (0 = following the output). */
+  scroll: 0,
   /** Bumped on every change, so the monitor knows to repaint. */
   version: 0,
   started: false,
@@ -106,6 +108,7 @@ export function subscribeShell(listener: () => void) {
 }
 
 function print(lines: Line[]) {
+  shell.scroll = 0
   shell.lines.push(...lines)
   if (shell.lines.length > MAX_LINES) shell.lines.splice(0, shell.lines.length - MAX_LINES)
   changed()
@@ -180,6 +183,15 @@ export function setInput(value: string) {
   // Typing while a line is still typing out skips to the end of it.
   finishTyping()
   shell.input = value.replace(/\n/g, '')
+  shell.scroll = 0
+  changed()
+}
+
+/** Scroll the scrollback: positive goes back to older lines. The monitor clamps it. */
+export function scrollShell(rows: number) {
+  const next = Math.max(0, shell.scroll + rows)
+  if (next === shell.scroll) return
+  shell.scroll = next
   changed()
 }
 

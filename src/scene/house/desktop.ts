@@ -1,6 +1,7 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { SCREEN_PX, TERMINAL_PX } from './deskLayout'
 import { COLORS, PROMPT, shell, tickShell, visibleLines, type Line } from './shell'
+import { SMALL_SCREEN } from '../../device'
 
 // What the 27" monitor shows: a real desktop at true size (a 2560 × 1440
 // panel, so its text is as small as on a real screen) and a terminal window on
@@ -106,8 +107,12 @@ export function createWallpaper() {
 
 /** Terminal canvas pixels per screen pixel: sharp enough for the zoomed-in view. */
 const T = 1.25
-const FONT = 14 * T
-const LINE = 21 * T
+/**
+ * Real-size 14 px text on computers. Phones show the whole window only ~375
+ * px wide, so there the text is drawn larger (fewer columns) to stay readable.
+ */
+const FONT = (SMALL_SCREEN ? 32 : 14) * T
+const LINE = FONT * 1.5
 const TITLE_BAR = 34 * T
 const PAD = 16 * T
 
@@ -177,7 +182,10 @@ export function createTerminal() {
     const showPrompt = !shell.typing
     if (showPrompt) lines.push([...PROMPT, [shell.input, COLORS.text]])
     const wrapped = lines.flatMap(wrap)
-    const shown = wrapped.slice(Math.max(0, wrapped.length - rows))
+    // Scrolled back? Show an earlier window of rows (clamped to the top).
+    shell.scroll = Math.min(shell.scroll, Math.max(0, wrapped.length - rows))
+    const end = wrapped.length - shell.scroll
+    const shown = wrapped.slice(Math.max(0, end - rows), end)
 
     ctx.font = `${FONT}px ${MONO}`
     ctx.textBaseline = 'top'
@@ -193,8 +201,21 @@ export function createTerminal() {
       endCol = col
     })
 
+    // While scrolled back, a note at the bottom right instead of the cursor.
+    if (shell.scroll > 0) {
+      const note = `↓ ${shell.scroll} more`
+      ctx.font = `${FONT * 0.8}px ${MONO}`
+      const w = ctx.measureText(note).width + PAD
+      ctx.fillStyle = '#1f2630'
+      ctx.beginPath()
+      ctx.roundRect(W - w - PAD / 2, H - LINE - PAD / 2, w, LINE, 6 * T)
+      ctx.fill()
+      ctx.fillStyle = COLORS.amber
+      ctx.textBaseline = 'middle'
+      ctx.fillText(note, W - w, H - LINE / 2 - PAD / 2)
+    }
     // Cursor after the last character: solid while typing, blinking otherwise.
-    if (cursorOn) {
+    else if (cursorOn) {
       const r = shown.length - 1
       const atEnd = endCol >= cols
       const x = PAD + (atEnd ? 0 : endCol) * charW
