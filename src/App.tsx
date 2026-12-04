@@ -3,6 +3,7 @@ import { HUD } from './ui/HUD'
 import { BootScreen } from './ui/BootScreen'
 import { DialogueBox } from './ui/DialogueBox'
 import { SkillsPanel } from './ui/SkillsPanel'
+import { TerminalInput } from './ui/TerminalInput'
 import { InfoCard } from './ui/InfoCard'
 import { QuickView } from './ui/QuickView'
 import { SkyBackdrop } from './ui/SkyBackdrop'
@@ -42,6 +43,7 @@ export default function App() {
       <DialogueBox />
       <TourPanel />
       <SkillsPanel />
+      <TerminalInput />
       <InfoCard />
       <Fade />
       <BootScreen />

@@ -7,8 +7,8 @@ import { Clickable } from '../Clickable'
 import { useStore } from '../../store'
 
 // A 27" monitor at real size: 61 × 37 cm panel with 8 mm bezels, on a
-// slim aluminium stand. Its screen is a real-scale desktop with a terminal
-// window (see desktop.ts). Click it to lean in and read the terminal.
+// slim aluminium stand. Its screen is a real-scale desktop with a working
+// terminal (see desktop.ts and shell.ts). Click it to lean in and type.
 
 const ALU = { color: '#8d939c', metalness: 0.85, roughness: 0.3 }
 
@@ -27,7 +27,7 @@ export function Monitor() {
   useFrame(({ clock }) => {
     const s = useStore.getState()
     wallpaper.update(new Date())
-    terminal.update(clock.elapsedTime, { visited: s.visited, entering: s.entering })
+    terminal.update(clock.elapsedTime, s.entering, { focused: s.focus === 'monitor' })
   })
 
   const { panel } = MONITOR
@@ -36,7 +36,7 @@ export function Monitor() {
   const back = MONITOR.z - panel.depth
 
   return (
-    <Clickable label={focused ? 'Back' : 'Lean in to read the screen'} onSelect={focusMonitor} disabled={focused}>
+    <Clickable label={focused ? 'Back' : 'Lean in and use the terminal'} onSelect={focusMonitor} disabled={focused}>
       <group>
         {/* Stand: a flat foot and a slim column up to the back of the panel */}
         <RoundedBox args={[24 * CM, 1.2 * CM, 19 * CM]} radius={0.06} position={[MONITOR.x, 0.6 * CM, back - 6 * CM]} castShadow receiveShadow>
