@@ -1,9 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { Path, PlaneGeometry, Shape, ShapeGeometry } from 'three'
-import { COLORS, CURTAIN_OFFSET, FLOOR_Y, M, OUTSIDE, POSTERS, WALLS, WINDOW } from './bedroomLayout'
+import { COLORS, CURTAIN_OFFSET, FLOOR_Y, M, OUTSIDE, POSTERS, RIGHT_WALL_X, WALLS, WINDOW } from './bedroomLayout'
 import { makeHelloPoster, makePlanetPoster, makeWallpaper } from './textures'
 
-// The bedroom's back and left walls: wallpaper and skirting boards, the
+// The bedroom's walls (back, left and right; the front is left open for the
+// camera): wallpaper and skirting boards, the
 // window above the desk (a real opening through the wall, with glass, looking
 // out on the 3D street; curtains drawn open) and two posters right of the PC.
 
@@ -32,7 +33,7 @@ export function Walls() {
 
   return (
     <group>
-      {/* Back wall (behind the desk, with the window opening) and left wall */}
+      {/* Back wall (behind the desk, with the window opening), left and right walls */}
       <mesh geometry={backWall} position-z={WALLS.back} receiveShadow raycast={noRaycast}>
         <meshStandardMaterial map={backWallpaper} roughness={0.95} />
       </mesh>
@@ -46,7 +47,20 @@ export function Walls() {
         <planeGeometry args={[WALLS.extent, WALLS.height]} />
         <meshStandardMaterial map={leftWallpaper} roughness={0.95} />
       </mesh>
+      <mesh
+        position={[RIGHT_WALL_X, midY, WALLS.back + WALLS.extent / 2]}
+        rotation-y={-Math.PI / 2}
+        receiveShadow
+        raycast={noRaycast}
+      >
+        <planeGeometry args={[WALLS.extent, WALLS.height]} />
+        <meshStandardMaterial map={leftWallpaper} roughness={0.95} />
+      </mesh>
       {/* Skirting boards */}
+      <mesh position={[RIGHT_WALL_X - 0.1, FLOOR_Y + skirting / 2, WALLS.back + WALLS.extent / 2]} raycast={noRaycast}>
+        <boxGeometry args={[0.2, skirting, WALLS.extent]} />
+        <meshStandardMaterial color={COLORS.skirting} />
+      </mesh>
       <mesh position={[WALLS.left + WALLS.extent / 2, FLOOR_Y + skirting / 2, WALLS.back + 0.1]} raycast={noRaycast}>
         <boxGeometry args={[WALLS.extent, skirting, 0.2]} />
         <meshStandardMaterial color={COLORS.skirting} />
