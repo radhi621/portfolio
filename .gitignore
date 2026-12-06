@@ -32,3 +32,6 @@ dist-ssr
 # (The repo uses src/data/profile.example.ts instead; see README "Make it yours".)
 src/data/profile.local.ts
 public/cv.pdf
+
+# Cloudflare Wrangler cache (the login itself lives in ~/.config/.wrangler, outside the repo)
+.wrangler/
