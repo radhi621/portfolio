@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Text } from '@react-three/drei'
+import { TEXT_FONT } from '../fonts'
 import {
   AdditiveBlending,
   CanvasTexture,
@@ -262,7 +263,7 @@ function UsbStick() {
               <meshStandardMaterial color="#e9ecf0" roughness={0.7} />
             </mesh>
             <Suspense fallback={null}>
-              <Text
+              <Text font={TEXT_FONT}
                 position={[0, 0, 0.01]}
                 rotation-z={Math.PI / 2}
                 fontSize={0.75}

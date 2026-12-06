@@ -16,14 +16,39 @@ npm run dev      # http://localhost:5173
 npm run build    # production build in dist/
 ```
 
+## Deploy (Cloudflare Pages, free)
+
+```bash
+npm run deploy
+```
+
+This checks that `profile.local.ts` and `public/cv.pdf` exist (it refuses to
+deploy the placeholders), builds the site, and uploads `dist/` with Cloudflare's
+`wrangler` tool. The first run asks you to log in to Cloudflare and to pick or
+create a Pages project. Security headers are in `public/_headers`.
+
+Deploy this way rather than connecting the GitHub repo to Cloudflare: a build
+from GitHub would not have your git-ignored data.
+
 ## Make it yours
+
+Your personal data stays on your computer: it is **ignored by git**, so it never
+goes to GitHub, and it is uploaded only with the built site.
+
+```bash
+cp src/data/profile.example.ts src/data/profile.local.ts   # then edit the copy
+cp ~/path/to/your-cv.pdf public/cv.pdf
+```
+
+The build uses `profile.local.ts` when it exists and falls back to the
+placeholders in `profile.example.ts` when it doesn't (as in a fresh clone).
 
 | What | Where |
 |---|---|
-| Name, role, summary, experience, links, GitHub username | `src/data/profile.ts` |
-| What you're up to now, and your availability / time zone (status dashboard) | `src/data/profile.ts` (`now`, `availability`) |
-| Skills (one RAM stick per category, one chip per skill), projects (GPU display), achievements (sensor panel) | `src/data/profile.ts` |
-| Cat fun facts (`funFacts`) and the guitar-pick hobbies card (`hobbies`) | `src/data/profile.ts` |
+| Name, role, summary, experience, links, GitHub username | `src/data/profile.local.ts` |
+| What you're up to now, and your availability / time zone (status dashboard) | `src/data/profile.local.ts` (`now`, `availability`) |
+| Skills (one RAM stick per category, one chip per skill), projects (GPU display), achievements (sensor panel) | `src/data/profile.local.ts` |
+| Cat fun facts (`funFacts`) and the game-controller hobbies card (`hobbies`) | `src/data/profile.local.ts` |
 | CV PDF (download button) | put it at `public/cv.pdf` |
 | Robot conversation | `src/data/dialogue.ts` |
 | Guided tour stops and narration | `src/data/tour.ts` |

@@ -99,7 +99,8 @@ function Achievements() {
           <div className="min-w-0 flex-1">
             <div className="ui-strong text-sm font-semibold">{a.title}</div>
             <div className="ui-muted text-xs">
-              {a.issuer} · {a.year}
+              {a.issuer}
+              {a.year && ` · ${a.year}`}
             </div>
           </div>
           {a.link && <LinkButton href={a.link}>View</LinkButton>}

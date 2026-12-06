@@ -42,7 +42,7 @@ export const tourSteps: TourStep[] = [
   {
     focus: 'cat',
     title: 'Off the clock',
-    text: `Up on the warm graphics card: pet the cat for fun facts, and click the guitar-pick sticker beside her for ${first}'s hobbies.`,
+    text: `Up on the warm graphics card: pet the cat for fun facts, and click the game controller beside her for ${first}'s hobbies.`,
   },
   {
     focus: 'exit',

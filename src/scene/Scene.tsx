@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, events, useFrame, type RootState } from '@react-three/fiber'
 import { Experience } from './Experience'
 import { SMALL_SCREEN } from '../device'
 import { useStore } from '../store'
@@ -7,9 +7,26 @@ import { useStore } from '../store'
 // The whole 3D part. The app loads this lazily, so the page (boot screen,
 // Quick View) shows before the 3D libraries have downloaded.
 
+/**
+ * Pointer position from the canvas's own rectangle. The default reads the
+ * event's offsetX/Y, which are relative to whatever element is under the
+ * pointer: over an HTML screen (projects, status, achievements) that is the
+ * card, not the canvas, so the ray went to the wrong place and hit things like
+ * the cat instead of what is under the pointer.
+ */
+const canvasEvents: typeof events = (store) => ({
+  ...events(store),
+  compute(event: { clientX: number; clientY: number }, state: RootState) {
+    const rect = state.gl.domElement.getBoundingClientRect()
+    state.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
+    state.raycaster.setFromCamera(state.pointer, state.camera)
+  },
+})
+
 export default function Scene() {
   return (
     <Canvas
+      events={canvasEvents}
       shadows
       dpr={SMALL_SCREEN ? [1, 1.5] : [1, 2]}
       gl={{ alpha: true }}

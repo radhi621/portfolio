@@ -55,8 +55,8 @@ export const SCREEN_Z = CASE_IN.tray + 0.9
 
 /** The cat sleeps on top of the warm graphics card, lying along it, clear of its power cables. */
 export const CAT = { x: -6, y: GPU.top, z: 5.1, rotation: Math.PI / 2, scale: 11 }
-/** Guitar-pick sticker (hobbies) on the card's front, in the corner above its left fan. */
-export const PICK = { x: -18.7, y: 23.6, z: GPU.front + 0.03, scale: 0.7 }
+/** Game controller (hobbies), standing on top of the graphics card just left of the cat. */
+export const CONTROLLER = { x: -12.6, y: GPU.top, z: 5, scale: 1.1 }
 
 /** Things on and around the PSU shroud. */
 export const BOLT_DOCK = { x: 16.2, z: 5.2 }

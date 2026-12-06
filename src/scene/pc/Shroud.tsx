@@ -1,8 +1,9 @@
 import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Text } from '@react-three/drei'
+import { TEXT_FONT } from '../fonts'
 import { MathUtils, Shape, Vector3, type Group, type Mesh } from 'three'
-import { CASE_IN, CAT, NAME_PLATE, PICK, RGB_HUB, SHROUD, WALL, inside } from './caseLayout'
+import { CASE_IN, CAT, CONTROLLER, NAME_PLATE, RGB_HUB, SHROUD, WALL, inside } from './caseLayout'
 import { COLORS, labelMaterial } from './palette'
 import { rgbGlow } from './rgb'
 import { Clickable } from '../Clickable'
@@ -16,7 +17,7 @@ import { catBubbleRef } from '../../ui/anchors'
 // name and role), a window onto the PSU and the RGB controller (rainbow ↔
 // stealth white). On top: Bolt's dock (see Robot).
 // Also here: the cat, asleep on top of the warm graphics card, and the
-// guitar-pick sticker (hobbies) on the card's front.
+// game controller (hobbies) standing beside her.
 
 const LEFT = CASE_IN.rear + WALL
 const RIGHT = CASE_IN.front - WALL
@@ -25,7 +26,7 @@ const BACK = CASE_IN.tray + 0.05
 
 const NAME = labelMaterial('#e5e9ef')
 const ROLE = labelMaterial('#8b95a3')
-const PICK_TEXT = labelMaterial('#1b1e23')
+const PAD_INK = labelMaterial('#1b1e23')
 const HUB_RING = rgbGlow(0.05)
 const PLATE_STRIPES = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6']
 
@@ -45,7 +46,7 @@ export function Shroud({ live }: { live: boolean }) {
       ))}
       <NamePlate />
       <PsuWindow />
-      <Pick live={live} />
+      <Controller live={live} />
       <RgbHub live={live} />
       <Cat live={live} />
     </group>
@@ -65,10 +66,10 @@ function NamePlate() {
         </mesh>
       ))}
       <Suspense fallback={null}>
-        <Text position={[-4.4, 0.6, 0.14]} fontSize={1.05} letterSpacing={0.06} material={NAME} anchorX="left" anchorY="middle" maxWidth={10.5}>
+        <Text font={TEXT_FONT} position={[-4.4, 0.6, 0.14]} fontSize={1.05} letterSpacing={0.06} material={NAME} anchorX="left" anchorY="middle" maxWidth={10.5}>
           {profile.name.toUpperCase()}
         </Text>
-        <Text position={[-4.4, -0.85, 0.14]} fontSize={0.62} letterSpacing={0.12} material={ROLE} anchorX="left" anchorY="middle" maxWidth={10.5}>
+        <Text font={TEXT_FONT} position={[-4.4, -0.85, 0.14]} fontSize={0.62} letterSpacing={0.12} material={ROLE} anchorX="left" anchorY="middle" maxWidth={10.5}>
           {profile.role.toUpperCase()}
         </Text>
       </Suspense>
@@ -95,37 +96,89 @@ function PsuWindow() {
   )
 }
 
-/** Guitar-pick sticker → hobbies. */
-function Pick({ live }: { live: boolean }) {
+/** Face buttons, top / right / bottom / left (a plain, unbranded set of colours). */
+const FACE_BUTTONS = [
+  { x: 0, y: 0.24, material: labelMaterial('#22c55e') },
+  { x: 0.24, y: 0, material: labelMaterial('#ef4444') },
+  { x: 0, y: -0.24, material: labelMaterial('#3b82f6') },
+  { x: -0.24, y: 0, material: labelMaterial('#f59e0b') },
+]
+
+/** Thickness of the controller's body, and how far its edges are rounded. */
+const PAD_DEPTH = 0.35
+const PAD_BEVEL = 0.06
+/** The front face, where the buttons sit. */
+const PAD_FRONT = PAD_DEPTH + PAD_BEVEL + 0.01
+/** How far the grips reach below the shape's origin (so it stands on them). */
+const PAD_GRIP_BOTTOM = 1.13
+
+/** Game controller → hobbies: stands on the graphics card beside the cat, leaning back a little. */
+function Controller({ live }: { live: boolean }) {
   const setInfoCard = useStore((s) => s.setInfoCard)
   const shape = useMemo(() => {
-    // A rounded triangle, point down.
+    // The body: a flat top, rounded shoulders, and two grips hanging down.
     const s = new Shape()
-    s.moveTo(0, -1.7)
-    s.bezierCurveTo(-0.6, -1.1, -1.6, 0.2, -1.5, 0.9)
-    s.bezierCurveTo(-1.4, 1.6, 1.4, 1.6, 1.5, 0.9)
-    s.bezierCurveTo(1.6, 0.2, 0.6, -1.1, 0, -1.7)
+    s.moveTo(-1.1, 0.75)
+    s.lineTo(1.1, 0.75)
+    s.bezierCurveTo(1.6, 0.75, 1.85, 0.3, 1.9, -0.3)
+    s.bezierCurveTo(1.95, -0.9, 1.6, -1.15, 1.35, -1.0)
+    s.bezierCurveTo(1.1, -0.85, 0.85, -0.45, 0.5, -0.45)
+    s.lineTo(-0.5, -0.45)
+    s.bezierCurveTo(-0.85, -0.45, -1.1, -0.85, -1.35, -1.0)
+    s.bezierCurveTo(-1.6, -1.15, -1.95, -0.9, -1.9, -0.3)
+    s.bezierCurveTo(-1.85, 0.3, -1.6, 0.75, -1.1, 0.75)
     return s
   }, [])
-  const pick = (
-    <group position={[PICK.x, PICK.y, PICK.z]} rotation-z={0.25} scale={PICK.scale}>
-      <mesh>
-        <shapeGeometry args={[shape, 24]} />
-        <meshStandardMaterial color="#f59e0b" roughness={0.35} />
-      </mesh>
-      <Suspense fallback={null}>
-        <Text position={[0, 0.15, 0.02]} fontSize={1.1} material={PICK_TEXT} anchorX="center" anchorY="middle">
-          ♪
-        </Text>
-      </Suspense>
+  const extrude = useMemo(
+    () => ({ depth: PAD_DEPTH, bevelEnabled: true, bevelThickness: PAD_BEVEL, bevelSize: PAD_BEVEL, bevelSegments: 2, curveSegments: 24 }),
+    [],
+  )
+  const controller = (
+    <group position={[CONTROLLER.x, CONTROLLER.y, CONTROLLER.z]} rotation-y={0.3} scale={CONTROLLER.scale}>
+      {/* Pivot at the grips' bottom, so leaning back keeps it standing on the card */}
+      <group rotation-x={-0.2}>
+        <group position={[0, PAD_GRIP_BOTTOM, -PAD_DEPTH / 2]}>
+          <mesh castShadow>
+            <extrudeGeometry args={[shape, extrude]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.4} />
+          </mesh>
+          <group position-z={PAD_FRONT}>
+            {/* D-pad */}
+            <mesh material={PAD_INK} position={[-1.05, 0.12, 0]}>
+              <planeGeometry args={[0.52, 0.17]} />
+            </mesh>
+            <mesh material={PAD_INK} position={[-1.05, 0.12, 0]}>
+              <planeGeometry args={[0.17, 0.52]} />
+            </mesh>
+            {/* Face buttons */}
+            {FACE_BUTTONS.map((b) => (
+              <mesh key={b.x + ',' + b.y} material={b.material} position={[1.05 + b.x, 0.12 + b.y, 0]}>
+                <circleGeometry args={[0.1, 20]} />
+              </mesh>
+            ))}
+            {/* Thumbsticks */}
+            {[-0.42, 0.42].map((x) => (
+              <mesh key={x} material={PAD_INK} position={[x, -0.14, 0]}>
+                <circleGeometry args={[0.19, 24]} />
+              </mesh>
+            ))}
+            {/* Start / select */}
+            {[-0.2, 0.2].map((x) => (
+              <mesh key={x} material={PAD_INK} position={[x, 0.42, 0]}>
+                <planeGeometry args={[0.18, 0.07]} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      </group>
     </group>
   )
   return live ? (
     <Clickable label="Hobbies — outside of code" onSelect={() => setInfoCard('hobbies')}>
-      {pick}
+      {controller}
     </Clickable>
   ) : (
-    pick
+    controller
   )
 }
 
@@ -150,10 +203,10 @@ function RgbHub({ live }: { live: boolean }) {
         <meshStandardMaterial color="#2a2e35" metalness={0.6} roughness={0.3} />
       </mesh>
       <Suspense fallback={null}>
-        <Text position={[1.3, 0.45, 0.22]} fontSize={0.45} material={ROLE} anchorX="center" anchorY="middle">
+        <Text font={TEXT_FONT} position={[1.3, 0.45, 0.22]} fontSize={0.45} material={ROLE} anchorX="center" anchorY="middle">
           RGB
         </Text>
-        <Text position={[1.3, -0.4, 0.22]} fontSize={0.36} material={NAME} anchorX="center" anchorY="middle">
+        <Text font={TEXT_FONT} position={[1.3, -0.4, 0.22]} fontSize={0.36} material={NAME} anchorX="center" anchorY="middle">
           {rgbOn ? 'RAINBOW' : 'STEALTH'}
         </Text>
       </Suspense>

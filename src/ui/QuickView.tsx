@@ -147,7 +147,8 @@ export function QuickView() {
               <li key={a.title}>
                 🏆 <span className="font-semibold">{a.title}</span>{' '}
                 <span className="text-slate-500">
-                  — {a.issuer}, {a.year}
+                  — {a.issuer}
+                  {a.year && `, ${a.year}`}
                 </span>
                 {a.link && (
                   <a href={a.link} target="_blank" rel="noreferrer" className="ml-2 text-indigo-600 hover:underline">

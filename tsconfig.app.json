@@ -15,6 +15,10 @@
     "moduleDetection": "force",
     "noEmit": true,
     "jsx": "react-jsx",
+    /* Your data (git-ignored) when it exists, else the placeholders; vite.config.ts does the same for the build */
+    "paths": {
+      "#profile": ["./src/data/profile.local.ts", "./src/data/profile.example.ts"]
+    },
 
     /* Linting */
     "noUnusedLocals": true,

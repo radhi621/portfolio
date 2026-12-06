@@ -6,7 +6,7 @@ import {
   GPU,
   GPU_SCREEN,
   INSIDE_SCALE,
-  PICK,
+  CONTROLLER,
   PULLED_STICK,
   REAR_FAN,
   SCREEN_Z,
@@ -71,7 +71,7 @@ export const ACHIEVEMENTS_SURFACE = facingGlass(
 )
 /** The RAM, framed around where a pulled-out stick is held. */
 export const MEMORY_SURFACE = facingGlass(PULLED_STICK.x, PULLED_STICK.y - 0.5, PULLED_STICK.z, 17, 10)
-/** The cat on top of the graphics card, and the pick sticker on the card's corner beside her. */
-export const CAT_SURFACE = facingGlass((CAT.x + PICK.x) / 2, CAT.y + 1, CASE_IN.glass - 2, 22, 13)
+/** The cat on top of the graphics card, and the game controller standing beside her. */
+export const CAT_SURFACE = facingGlass((CAT.x + CONTROLLER.x) / 2, CAT.y + 1, CASE_IN.glass - 2, 22, 13)
 /** The rear exhaust fan (the way out). */
 export const EXIT_FAN = new Vector3(...inside(CASE_IN.rear + WALL + 1.3, REAR_FAN.y, REAR_FAN.z))

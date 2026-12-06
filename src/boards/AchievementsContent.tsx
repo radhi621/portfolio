@@ -16,7 +16,8 @@ export function AchievementsContent({ interactive }: { interactive: boolean }) {
               <div className="flex-1">
                 <div className="text-4xl font-bold text-[#ffd9a0]">{a.title}</div>
                 <div className="mt-1 text-2xl text-[#d98f2b]">
-                  {a.issuer} · {a.year}
+                  {a.issuer}
+                  {a.year && ` · ${a.year}`}
                 </div>
               </div>
               {a.link && (

@@ -22,3 +22,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Personal data: kept on this computer and uploaded with the site, never committed.
+# (The repo uses src/data/profile.example.ts instead; see README "Make it yours".)
+src/data/profile.local.ts
+public/cv.pdf

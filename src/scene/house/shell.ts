@@ -337,7 +337,7 @@ function run(input: string) {
         out.push([
           [`  ${i + 1}. `, C.amber],
           [a.title, C.text],
-          [`  ${a.issuer} · ${a.year}`, C.dim],
+          [`  ${a.issuer}${a.year ? ` · ${a.year}` : ''}`, C.dim],
         ]),
       )
       break

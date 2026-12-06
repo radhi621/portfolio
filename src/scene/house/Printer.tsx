@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Text } from '@react-three/drei'
+import { TEXT_FONT } from '../fonts'
 import {
   CanvasTexture,
   MathUtils,
@@ -135,7 +136,7 @@ export function Printer() {
         {/* Control panel on the front: label, online and busy lights */}
         <group position={[0, BODY.height * 0.55, BODY.depth / 2 + 0.002]}>
           <Suspense fallback={null}>
-            <Text
+            <Text font={TEXT_FONT}
               position={[-0.95, 0, 0]}
               fontSize={0.13}
               letterSpacing={0.08}

@@ -59,7 +59,7 @@ export function NowCard() {
     ['Building', profile.now.building],
     ['Learning', profile.now.learning],
     ['Reading', profile.now.reading],
-  ]
+  ].filter(([, text]) => text)
   return (
     <Card title="Now">
       <dl className="space-y-[0.6em]">

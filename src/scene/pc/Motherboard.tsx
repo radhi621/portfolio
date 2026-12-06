@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo } from 'react'
 import { RoundedBox, Text } from '@react-three/drei'
+import { TEXT_FONT } from '../fonts'
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { BOARD, GPU, PUMP, RAM } from './caseLayout'
 import { COLORS, labelMaterial } from './palette'
@@ -42,7 +43,7 @@ export function Motherboard() {
           <planeGeometry args={[0.25, 15]} />
         </mesh>
         <Suspense fallback={null}>
-          <Text
+          <Text font={TEXT_FONT}
             position={[-0.3, 0, 1.92]}
             rotation-z={Math.PI / 2}
             fontSize={0.9}

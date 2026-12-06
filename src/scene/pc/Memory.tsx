@@ -1,6 +1,7 @@
 import { Suspense, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Text } from '@react-three/drei'
+import { TEXT_FONT } from '../fonts'
 import { MathUtils, Matrix4, Quaternion, Vector3, type Group } from 'three'
 import { BOARD, PULLED_STICK, RAM } from './caseLayout'
 import { COLORS, labelMaterial } from './palette'
@@ -99,7 +100,7 @@ function Stick({ index, data, live, focused }: { index: number; data: StickData;
 
       {data.category && (
         <Suspense fallback={null}>
-          <Text
+          <Text font={TEXT_FONT}
             position={[-STICK.length / 2 + 0.75, -0.25, STICK.thickness / 2 + 0.01]}
             rotation-z={Math.PI / 2}
             fontSize={0.36}
@@ -150,7 +151,7 @@ function Chip({ skill, col, row, clickable, onSelect }: { skill: Skill; col: num
         <meshBasicMaterial color={categoryColor(skill.category)} toneMapped={false} />
       </mesh>
       <Suspense fallback={null}>
-        <Text
+        <Text font={TEXT_FONT}
           position={[0.12, 0, 0.06]}
           fontSize={0.34}
           material={LABEL}

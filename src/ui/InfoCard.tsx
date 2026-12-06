@@ -2,7 +2,7 @@ import { profile } from '../data/profile'
 import { useStore } from '../store'
 import { Icon } from './Icon'
 
-// Small centred card that opens without moving the camera (e.g. the guitar pick →
+// Small centred card that opens without moving the camera (e.g. the game controller →
 // hobbies). Close with [x], Esc, or by clicking the backdrop.
 
 export function InfoCard() {
